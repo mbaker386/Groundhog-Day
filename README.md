@@ -2,9 +2,9 @@
 
 A flip-clock "clock radio" for the Groundhog Day card routine. The phone lies on the table showing 5:59 AM, FEB 2.
 
-- **Tap the time:** the cards flip to 6:00, the radio clicks on, and I Got You Babe plays for 10 seconds, then fades. The clock goes dark and resets to 5:59. This happens three times.
-- **Tap the time a fourth time:** the same thing at 1.5× speed. This is the desperate phase.
-- **Tap AM or the date:** the finale. The clock flips to 6:00 and the radio clicks on, but the Rachmaninoff plays (15 seconds, then a fade). A beat after it starts, the date turns over to FEB 3.
+- **Tap anywhere:** the cards flip to 6:00, the radio clicks on, and I Got You Babe plays for 11 seconds, then fades over a second. The clock goes dark and resets to 5:59. Three seconds later it happens again by itself, three mornings in all.
+- **Tap anywhere again:** the fourth morning, at 1.1× speed. This is the desperate phase.
+- **Tap again:** the finale. The clock flips to 6:00 and the Rachmaninoff plays (14 seconds, then a 3-second fade). A beat after it starts, the date turns over to FEB 3.
 
 The app contains no music. Each performer loads their own copies of the two recordings, and the app stores them on the phone. That is why the repository can be shared freely.
 
@@ -30,6 +30,13 @@ Load the music from inside the **Home Screen app**, not from a Safari tab. iOS g
 
 ## Get clean recordings
 
+These are the recordings the app is tuned for:
+
+- **I Got You Babe:** Sonny & Cher's original 1965 recording, the one in the film. It starts at **1:49.85**.
+- **Rhapsody on a Theme of Paganini:** the Royal Scottish National Orchestra version (John Debney) on the compilation *Great Movie Love Themes*, 3:09. It starts at **0:41.95**.
+
+When you load either file, the app sets these start points automatically, as long as the file is long enough. A different recording can be loaded too: in that case set the start by ear, or use **Find the climax** for the Rhapsody.
+
 - **Buy the tracks from the iTunes Store.** Purchases are DRM-free files. Streaming-service downloads (Apple Music, Spotify and the like) are copy-protected and will not load. The file has to be a purchase.
 - **Buy just the 18th variation.** Many recordings of the Rhapsody sell "Variation 18" as a separate track. For I Got You Babe, the film uses the original 1965 Sonny & Cher recording.
 - **Move the files to the iPhone.** On a Mac, open the Music app and go to Account → Purchased. Download the songs, then right-click each one → Show in Finder. Drag the files into iCloud Drive, and they will appear in the iPhone's Files app.
@@ -46,20 +53,20 @@ For each song:
 2. Tap the waveform near where you want playback to start. Then use −1 / −0.1 / +0.1 / +1 to get exactly to the right spot, for example "Then put your little hand in mine…".
 3. Tap **Preview** to hear exactly what the audience will hear: the radio click, the clip and the fade. On I Got You Babe, **Preview fast** plays the desperate-phase version.
 
-**Find the climax** (Rhapsody only) jumps to where the loudest stretch of the recording swells in. That is usually the big orchestral statement of the theme. Treat it as a starting point and adjust by ear.
+With the recommended recordings, the start points are already set (1:49.85 and 0:41.95), so you can skip straight to Preview. **Find the climax** (Rhapsody only) jumps to where the loudest stretch of the recording swells in. That is usually the big orchestral statement of the theme. Treat it as a starting point and adjust by ear.
 
 The bright part of the waveform is what plays, and the fading tail shows the fade. On I Got You Babe, the faint extension up to the dashed line is the extra stretch the fast morning gets through.
 
 ## Performing
 
 - **Before the show:** open the app and **tap once to arm it.** The clock brightens from dim to full when it's ready. If it is dim, it isn't armed.
-- **The tap zones:** the left part of the clock (the time, and the dial below it) is the mornings zone. The right part (AM/PM, the date, and the dial below them) is the finale zone. Taps on the black space around the clock also count, split the same way.
-- **Tap mode:** tap the time for each morning: three normal ones, then the fast one. Further taps on the time do nothing. Tap AM or the date for the finale. The finale fires even if not all the mornings have been played, so you can skip ahead if a performance calls for it.
+- **Every tap anywhere on the screen cues the next part.** There are no special areas to aim for.
+- **Automatic mode (the default):** a tap anywhere starts the normal mornings, which then follow one another by themselves, 3 seconds apart. If your patter runs short, tap during a silence to start the next one straight away. When you're ready for the desperate phase, tap again for the fast morning. Then tap again for the finale.
+- **Tap each mode:** each tap starts one part: the three normal mornings one at a time, then the fast morning, then the finale.
 - **Page-turner mode:** the next button steps through the same sequence: three mornings, the fast morning, then the finale. The back button undoes the last cue, which is handy after an accidental press. Screen taps also work, as a backup.
-- **Timed mode:** one tap on the time (or a press of next) starts the first morning. The others follow automatically, with a longer silence before the fast one for the "novelty wears off" patter. The finale waits for a tap on AM or the date, or a press of next.
 - **A tap while music plays** fades it out early. It does not jump ahead. Taps in the first second after a cue starts are ignored, so a double-tap can't kill the music.
-- **Hold one finger for one second** to reset to the first morning. The clock dims briefly to confirm.
-- **After the finale,** the clock stays on 6:00 FEB 3 until you reset.
+- **To start over,** hold one finger anywhere for one second, at any point in the routine. The clock dims briefly and returns to 5:59, FEB 2.
+- **After the finale,** the clock stays on 6:00 FEB 3. A single tap then resets it for the next performance.
 
 ## Page-turners
 
@@ -82,16 +89,17 @@ Some ring-style "TikTok remotes" imitate screen taps instead of keys. Those work
 | Setting | Default |
 |---|---|
 | Normal mornings | 3 |
-| Morning play time / fade | 10 s / 0.6 s |
-| Fast morning | on, 10 s at 1.5× (pitch rises with speed) |
-| Finale play time / fade | 15 s / 3 s |
-| Radio click (mornings, finale) | on, on |
+| Morning play time / fade | 11 s / 1.0 s |
+| Fast morning | on, 11 s at 1.1× (pitch rises with speed), started by a tap |
+| Finale play time / fade | 14 s / 3 s |
+| Radio click (mornings, finale) | on, off |
 | Show the date | on |
-| Trigger mode | Tap screen |
-| Silence between mornings (timed) | 8 s |
-| Silence before the fast morning (timed) | 15 s |
-| Rotation | 0° |
+| Trigger mode | Automatic |
+| Silence between mornings (Automatic) | 3 s |
+| Rotation | 90° |
 | Cue dots | off |
+
+Settings and music are saved on the phone and kept from one launch to the next. **Restore default settings**, at the bottom of setup, puts everything back to this table while keeping your music, start points and volumes.
 
 ## Updating the app
 

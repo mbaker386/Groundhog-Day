@@ -172,7 +172,7 @@ input[type=range]{width:150px;accent-color:var(--amber)}
 
     <h2>Fast morning</h2>
     <div class="panel">
-      <div class="row"><div class="lbl">Add a fast morning<small>The desperate phase: one more morning after the normal ones, with the song sped up. Same click and fade.</small></div><label class="switch"><input type="checkbox" data-key="fastMorning"><span></span></label></div>
+      <div class="row"><div class="lbl">Add a fast morning<small>The desperate phase: one more morning after the normal ones, started by its own tap, with the song sped up. Same click and fade.</small></div><label class="switch"><input type="checkbox" data-key="fastMorning"><span></span></label></div>
       <div class="row"><div class="lbl">Play for</div><div class="stepper" data-key="fastLen" data-step="0.5" data-min="1" data-max="60" data-unit=" s" data-dec="1"></div></div>
       <div class="row"><div class="lbl">Speed<small>The pitch rises with the speed, like a tape running fast</small></div><div class="stepper" data-key="fastSpeed" data-step="0.1" data-min="1" data-max="2.5" data-unit="×" data-dec="1"></div></div>
     </div>
@@ -188,7 +188,7 @@ input[type=range]{width:150px;accent-color:var(--amber)}
     <h2>Triggers</h2>
     <div class="panel">
       <div class="row"><div class="seg" id="modeSeg" style="flex:1">
-        <button data-mode="tap">Tap screen</button><button data-mode="keys">Page-turner</button><button data-mode="timed">Timed</button>
+        <button data-mode="timed">Automatic</button><button data-mode="tap">Tap each</button><button data-mode="keys">Page-turner</button>
       </div></div>
       <div class="modehelp" id="modeHelp"></div>
       <div id="keysRows">
@@ -199,7 +199,6 @@ input[type=range]{width:150px;accent-color:var(--amber)}
       </div>
       <div id="timedRows">
         <div class="row"><div class="lbl">Silence between mornings</div><div class="stepper" data-key="gap" data-step="0.5" data-min="0.5" data-max="60" data-unit=" s" data-dec="1"></div></div>
-        <div class="row"><div class="lbl">Silence before the fast morning<small>Room for the "novelty wears off" patter</small></div><div class="stepper" data-key="fastGap" data-step="1" data-min="1" data-max="120" data-unit=" s" data-dec="0"></div></div>
       </div>
     </div>
 
@@ -216,10 +215,12 @@ input[type=range]{width:150px;accent-color:var(--amber)}
     <h2>Gestures on the clock</h2>
     <div class="panel gestures">
       <p><b>Tap once</b> after opening the app to arm it. The clock brightens when it's ready.</p>
-      <p><b>Tap the time</b> (left side of the clock) for the next morning. <b>Tap AM or the date</b> (right side) for the finale. While music is playing, any tap fades it early instead.</p>
-      <p><b>Hold one finger for 1 second</b> to reset to the first morning. The clock dims briefly to confirm.</p>
+      <p><b>Tap anywhere</b> to start the mornings. In Automatic mode the normal mornings then follow one another by themselves. <b>Tap again</b> for the fast morning, and <b>again</b> for the finale. While music is playing, any tap fades it early instead.</p>
+      <p><b>To start over:</b> hold one finger anywhere for 1 second, at any point. The clock dims briefly and returns to 5:59, FEB 2. Once the finale has finished, a single tap does the same.</p>
       <p style="margin:0"><b>Hold two fingers for 1 second</b> (or one finger for 4 seconds) to open this setup screen.</p>
     </div>
+    <h2>Defaults</h2>
+    <div class="panel"><div class="row"><div class="lbl">Restore default settings<small>Keeps your music, start points, volumes and learned buttons</small></div><button id="restoreDefaults">Restore</button></div></div>
     <div class="status" id="status"></div>
   </div>
 </div>
@@ -229,7 +230,7 @@ input[type=range]{width:150px;accent-color:var(--amber)}
 
 <script>
 'use strict';
-const VERSION = '1.1.0';
+const VERSION = '1.5.0';
 const W = 1000, H = 620;
 const IDS = ['igyb', 'rhap'];
 const TRACK_INFO = {
@@ -237,19 +238,24 @@ const TRACK_INFO = {
   rhap: { name: 'Rhapsody on a Theme of Paganini', role: 'Finale' }
 };
 const DEFAULTS = {
-  v: 2, mode: 'tap', tapsWithKeys: true, gap: 8, fastGap: 15,
-  mornings: 3, morningLen: 10, morningFade: 0.6, morningClick: true,
-  fastMorning: true, fastLen: 10, fastSpeed: 1.5,
-  finaleLen: 15, finaleFade: 3, finaleClick: true, showDate: true,
-  rotation: 0, showDots: false, clickVol: 0.8,
+  v: 3, mode: 'timed', tapsWithKeys: true, gap: 3,
+  mornings: 3, morningLen: 11, morningFade: 1, morningClick: true,
+  fastMorning: true, fastLen: 11, fastSpeed: 1.1,
+  finaleLen: 14, finaleFade: 3, finaleClick: false, showDate: true,
+  rotation: 90, showDots: false, clickVol: 0.8,
   nextKey: null, backKey: null,
   tracks: { igyb: { start: 0, vol: 1 }, rhap: { start: 0, vol: 1 } }
 };
+// Start points for the recommended recordings: the iTunes Store purchases of
+// Sonny & Cher's "I Got You Babe" (1:49.85)
+// and the Royal Scottish National Orchestra "Rhapsody on a Theme of Paganini"
+// from Great Movie Love Themes (0:41.95). Used whenever a loaded file is long enough.
+const RECOMMENDED_START = { igyb: 109.85, rhap: 41.95 };
 const NEXT_KEYS = ['ArrowRight', 'ArrowDown', 'PageDown', ' ', 'Spacebar', 'Enter'];
 const BACK_KEYS = ['ArrowLeft', 'ArrowUp', 'PageUp'];
 
 /* ---------------- settings ---------------- */
-let firstRun = false;
+let firstRun = false, migrated = false;
 function loadSettings() {
   const s = JSON.parse(JSON.stringify(DEFAULTS));
   let raw = null;
@@ -257,18 +263,26 @@ function loadSettings() {
   if (!raw) { firstRun = true; return s; }
   try {
     const saved = JSON.parse(raw);
-    if (saved && (saved.v === 1 || saved.v === 2)) {
-      if (saved.v === 1 && saved.finaleLen === 20) saved.finaleLen = 15;   // old default
-      saved.v = 2;
-      Object.assign(s, saved);
-      s.tracks = { igyb: Object.assign({}, DEFAULTS.tracks.igyb, saved.tracks && saved.tracks.igyb),
-                   rhap: Object.assign({}, DEFAULTS.tracks.rhap, saved.tracks && saved.tracks.rhap) };
+    if (saved && saved.v === 3) Object.assign(s, saved);
+    else if (saved && (saved.v === 1 || saved.v === 2)) {
+      // The trigger scheme changed in 1.4, so older saved settings give way to the new
+      // defaults. The music set-up (start points, volumes) and learned buttons are kept.
+      ['nextKey', 'backKey', 'clickVol'].forEach(k => { if (k in saved) s[k] = saved[k]; });
+      migrated = true;
     }
+    if (saved) s.tracks = { igyb: Object.assign({}, DEFAULTS.tracks.igyb, saved.tracks && saved.tracks.igyb),
+                            rhap: Object.assign({}, DEFAULTS.tracks.rhap, saved.tracks && saved.tracks.rhap) };
   } catch (e) {}
   return s;
 }
 let settings = loadSettings();
 function saveSettings() { try { localStorage.setItem('gd-settings', JSON.stringify(settings)); } catch (e) {} }
+if (migrated) saveSettings();
+function restoreDefaults() {
+  const keep = { tracks: settings.tracks, nextKey: settings.nextKey, backKey: settings.backKey };
+  settings = Object.assign(JSON.parse(JSON.stringify(DEFAULTS)), keep);
+  saveSettings(); refreshSetupUI(); updateDots();
+}
 
 /* ---------------- storage (IndexedDB) ---------------- */
 const DB = {
@@ -538,20 +552,10 @@ function setClockNight() {
 function lampOn() { dial.querySelector('.lamp').style.transition = 'opacity .18s ease'; dial.classList.add('on'); }
 function lampOff(dur) { dial.querySelector('.lamp').style.transition = 'opacity ' + Math.max(0.1, dur) + 's ease'; dial.classList.remove('on'); }
 
-let rigScale = 1;
-// Which part of the clock a screen point falls on: the time (left) or AM / the date (right).
-const SPLIT_X = 686;   // in clock coordinates: between the last minute card and the AM/date column
-function zoneAt(x, y) {
-  const r = ((settings.rotation % 360) + 360) % 360, a = -r * Math.PI / 180;
-  const dx = x - innerWidth / 2, dy = y - innerHeight / 2;
-  const rx = (dx * Math.cos(a) - dy * Math.sin(a)) / rigScale + W / 2;
-  return rx < SPLIT_X ? 'time' : 'finale';
-}
 function layout() {
   const r =((settings.rotation % 360) + 360) % 360, side = r === 90 || r === 270;
   const aw = side ? innerHeight : innerWidth, ah = side ? innerWidth : innerHeight;
   const s = Math.min(aw / W, ah / H) * 0.98;
-  rigScale = s;
   rig.style.transform = 'translate(-50%,-50%) rotate(' + r + 'deg) scale(' + s + ')';
   rig.querySelector('.face').classList.toggle('nodate', !settings.showDate);
 }
@@ -602,20 +606,18 @@ function fire(kind) {
   }
   return cue;
 }
-// zone: 'time' (next morning only), 'finale' (finale only), or undefined for
-// page-turner / timed triggers (next morning, then the finale).
-function next(source, zone) {
+// Every tap or press cues the next part: the mornings, then the finale.
+function next(source) {
   if (!S.armed) { arm(); return; }
   if (S.phase === 'playing') {
     if (S.cur && ctx.currentTime - S.cur.tm > 0.9) fadeCurrent(Math.min(0.5, S.cur.F));
     return;
   }
-  if (S.finaleDone) return;
+  // After the finale, the next tap or press starts over from the beginning.
+  if (S.finaleDone) { if (source !== 'auto') reset(); return; }
   const list = mornings(), more = S.index < list.length;
   let kind;
-  if (zone === 'finale') kind = 'finale';
-  else if (zone === 'time') { if (!more) return; kind = list[S.index]; }
-  else if (source === 'auto') { if (!more) return; kind = list[S.index]; }
+  if (source === 'auto') { if (!more || list[S.index] !== 'morning') return; kind = list[S.index]; }
   else kind = more ? list[S.index] : 'finale';
   S.autoAt = null; cancelNightReset(true);
   if (kind === 'finale') { S.history.push({ finale: true }); S.finaleDone = true; }
@@ -637,9 +639,8 @@ function onCueEnd() {
   if (fin) { S.phase = 'done'; return; }
   S.phase = 'idle';
   nightReset(0.45);
-  const list = mornings();
-  if (settings.mode === 'timed' && S.index < list.length)
-    S.autoAt = ctx.currentTime + (list[S.index] === 'fast' ? settings.fastGap : settings.gap);
+  // Automatic mode chains the normal mornings; the fast morning waits for its own tap.
+  if (settings.mode === 'timed' && mornings()[S.index] === 'morning') S.autoAt = ctx.currentTime + settings.gap;
 }
 function stopAll() {
   S.timeouts.forEach(clearTimeout); S.timeouts = [];
@@ -754,17 +755,17 @@ function pEnd(e) {
   G.pts.delete(e.pointerId);
   if (G.pts.size > 0) { gClear(); return; }
   gClear();
-  if (!G.consumed && performance.now() - G.t0 < 600) onTap(zoneAt(G.x0, G.y0));
+  if (!G.consumed && performance.now() - G.t0 < 600) onTap();
   G.consumed = true;
 }
 stage.addEventListener('pointerup', pEnd);
 stage.addEventListener('pointercancel', pEnd);
 document.addEventListener('gesturestart', e => e.preventDefault());
 document.addEventListener('contextmenu', e => e.preventDefault());
-function onTap(zone) {
+function onTap() {
   if (!S.armed) { arm(); return; }
   if (settings.mode === 'keys' && !settings.tapsWithKeys) return;
-  next('tap', zone);
+  next('tap');
 }
 
 /* ---------------- keys / page-turner ---------------- */
@@ -925,7 +926,9 @@ async function loadFile(id, file) {
     const rec = { id, name: file.name, data, duration: buf.duration, peaks: a.peaks, rms: a.rms, added: Date.now() };
     try { await DB.put(rec); } catch (e) { showErr(id, 'Loaded, but this phone would not save it. It will need loading again next time.'); }
     T[id].rec = rec; T[id].full = buf;
-    settings.tracks[id].start = id === 'rhap' ? findClimax(a.rms, settings.finaleLen) : 0;
+    const rec0 = RECOMMENDED_START[id];
+    settings.tracks[id].start = (rec0 + clipLength(id) + 0.3 <= buf.duration) ? rec0
+      : id === 'rhap' ? findClimax(a.rms, settings.finaleLen) : 0;
     saveSettings();
   } catch (e) {
     showErr(id, 'This file could not be read. Use an MP3, M4A or WAV file that is not copy-protected (Apple Music downloads are protected; iTunes Store purchases are not).');
@@ -959,11 +962,12 @@ function buildSteppers() {
   $('learnNext').onclick = () => { learning = 'nextKey'; $('nextKeyLbl').textContent = 'Press the button now…'; };
   $('learnBack').onclick = () => { learning = 'backKey'; $('backKeyLbl').textContent = 'Press the button now…'; };
   $('done').onclick = closeSetup;
+  $('restoreDefaults').onclick = restoreDefaults;
 }
 const MODE_HELP = {
-  tap: 'Tap the time to start each morning; the fast morning comes last. Tap AM or the date for the finale.',
-  keys: 'Each press of the next button starts the next morning, then the finale. The back button undoes the last cue. Taps on the time and on AM or the date also work if screen taps are on.',
-  timed: 'Tap the time (or press next) once to start the first morning. The others, including the fast one, follow automatically after the silences below. The finale waits for a tap on AM or the date (or a press of next).'
+  tap: 'Each tap anywhere cues the next part: the normal mornings one at a time, then the fast morning, then the finale.',
+  keys: 'Each press of the next button cues the next part: the mornings one at a time, then the finale. The back button undoes the last cue. Screen taps also work if switched on below.',
+  timed: 'A tap anywhere starts the normal mornings, which then follow one another by themselves with the silence below between them. Tapping during a silence starts the next one straight away. Tap again for the fast morning, and again for the finale.'
 };
 function refreshMode() {
   document.querySelectorAll('#modeSeg button').forEach(b => b.classList.toggle('on', b.dataset.mode === settings.mode));
@@ -984,15 +988,18 @@ function refreshStatus() {
   bits.push(navigator.standalone || matchMedia('(display-mode: standalone)').matches ? 'Running from the Home Screen' : 'Running in the browser');
   $('status').innerHTML = bits.join('<br>');
 }
+function refreshSetupUI() {
+  document.querySelectorAll('.stepper').forEach(el => el._show());
+  document.querySelectorAll('#setup input[type=checkbox][data-key]').forEach(inp => inp.checked = !!settings[inp.dataset.key]);
+  document.querySelectorAll('#setup input[type=range][data-key]').forEach(inp => inp.value = settings[inp.dataset.key]);
+  refreshMode(); refreshRot(); refreshKeys(); refreshStatus(); drawAllWaves();
+}
 function openSetup() {
   if (!setupEl.hidden) return;
   gClear(); G.pts.clear();
   stopAll(); S.phase = 'idle';
   setupEl.hidden = false;
-  document.querySelectorAll('.stepper').forEach(el => el._show());
-  document.querySelectorAll('#setup input[type=checkbox][data-key]').forEach(inp => inp.checked = !!settings[inp.dataset.key]);
-  document.querySelectorAll('#setup input[type=range][data-key]').forEach(inp => inp.value = settings[inp.dataset.key]);
-  refreshMode(); refreshRot(); refreshKeys(); refreshStatus();
+  refreshSetupUI();
   $('lastKey').textContent = 'None yet';
   requestAnimationFrame(drawAllWaves);
   IDS.forEach(id => ensureFull(id).catch(() => {}));
@@ -1032,7 +1039,6 @@ async function boot() {
   setInterval(tick, 40);
   if (firstRun && !T.igyb.rec && !T.rhap.rec) openSetup();
 }
-window.zoneAt = zoneAt;
 window.__gd = { S, T, get settings() { return settings; }, C,
   level() { const a = new Float32Array(meter.fftSize); meter.getFloatTimeDomainData(a); let s = 0; for (const v of a) s += v * v; return Math.sqrt(s / a.length); },
   findClimax };
