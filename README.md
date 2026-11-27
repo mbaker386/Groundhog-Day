@@ -4,7 +4,7 @@ A flip-clock "clock radio" for the Groundhog Day card routine. The phone lies on
 
 - **Tap anywhere:** the cards flip to 6:00, the radio clicks on, and I Got You Babe plays for 11 seconds, then fades over a second. The clock goes dark and resets to 5:59. Three seconds later it happens again by itself, three mornings in all.
 - **Tap anywhere again:** the fourth morning, at 1.1× speed. This is the desperate phase.
-- **Tap again:** the finale. The clock flips to 6:00 and the Rachmaninoff plays (14 seconds, then a 3-second fade). A beat after it starts, the date turns over to FEB 3.
+- **Tap again:** the finale. The clock flips silently to 6:00 and the Rachmaninoff plays (5 seconds, then a 2-second fade). A beat after it starts, the date turns over to FEB 3.
 
 The app contains no music. Each performer loads their own copies of the two recordings, and the app stores them on the phone. That is why the repository can be shared freely.
 
@@ -51,15 +51,17 @@ For each song:
 
 1. Tap **Load file** and choose the file.
 2. Tap the waveform near where you want playback to start. Then use −1 / −0.1 / +0.1 / +1 to get exactly to the right spot, for example "Then put your little hand in mine…".
-3. Tap **Preview** to hear exactly what the audience will hear: the radio click, the clip and the fade. On I Got You Babe, **Preview fast** plays the desperate-phase version.
+3. Tap **Preview** to hear exactly what the audience will hear: the clock sounds (if they're on), the clip and the fade. On I Got You Babe, **Preview fast** plays the desperate-phase version.
 
 With the recommended recordings, the start points are already set (1:49.85 and 0:41.95), so you can skip straight to Preview. **Find the climax** (Rhapsody only) jumps to where the loudest stretch of the recording swells in. That is usually the big orchestral statement of the theme. Treat it as a starting point and adjust by ear.
+
+Each song has its own **Volume** (− / + in steps of 5%, up to 200%). The Rhapsody starts at 125%, so it lands with a little more weight than the mornings. A built-in limiter stops loud settings from distorting, so past a certain point turning a song up makes it denser rather than much louder. If you need a bigger difference, turn the other song down instead.
 
 The bright part of the waveform is what plays, and the fading tail shows the fade. On I Got You Babe, the faint extension up to the dashed line is the extra stretch the fast morning gets through.
 
 ## Performing
 
-- **Before the show:** open the app and **tap once to arm it.** The clock brightens from dim to full when it's ready. If it is dim, it isn't armed.
+- **Before the show:** just open the app. It's ready straight away, and the first tap starts the mornings. iOS only allows sound to begin with a tap, so the app unlocks the audio on that first tap and starts at once.
 - **Every tap anywhere on the screen cues the next part.** There are no special areas to aim for.
 - **Automatic mode (the default):** a tap anywhere starts the normal mornings, which then follow one another by themselves, 3 seconds apart. If your patter runs short, tap during a silence to start the next one straight away. When you're ready for the desperate phase, tap again for the fast morning. Then tap again for the finale.
 - **Tap each mode:** each tap starts one part: the three normal mornings one at a time, then the fast morning, then the finale.
@@ -81,7 +83,7 @@ Some ring-style "TikTok remotes" imitate screen taps instead of keys. Those work
 - Turn on Do Not Disturb, so no notification banner appears over the clock.
 - Turn the volume up. The silent switch doesn't matter, because the app plays through it.
 - **To hide the status bar:** iOS shows the status bar (with the real time) in portrait. For a clean clock, turn off Rotation Lock, hold the phone in landscape while the app opens, and then lay it flat. iOS hides the status bar in landscape. If you keep Rotation Lock on, use Rotate 90° or 270° in setup instead, but the status bar will stay visible along one edge.
-- Arm the app with one tap and run a quick test morning before the audience arrives. Hold one finger to reset afterwards.
+- Run a quick test morning before the audience arrives, then hold one finger for a second to reset.
 - The screen stays awake while the app is open. If it ever dims, set Settings → Display & Brightness → Auto-Lock to Never.
 
 ## Settings reference
@@ -91,11 +93,12 @@ Some ring-style "TikTok remotes" imitate screen taps instead of keys. Those work
 | Normal mornings | 3 |
 | Morning play time / fade | 11 s / 1.0 s |
 | Fast morning | on, 11 s at 1.1× (pitch rises with speed), started by a tap |
-| Finale play time / fade | 14 s / 3 s |
-| Radio click (mornings, finale) | on, off |
+| Finale play time / fade | 5 s / 2 s |
+| Clock sounds: flip clatter and radio click (mornings, finale) | on, off |
 | Show the date | on |
 | Trigger mode | Automatic |
 | Silence between mornings (Automatic) | 3 s |
+| Volume: I Got You Babe / Rhapsody | 100% / 125% |
 | Rotation | 90° |
 | Cue dots | off |
 

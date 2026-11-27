@@ -1,6 +1,6 @@
 // Offline cache for the app shell. Music is stored separately in IndexedDB.
 // Bump CACHE when you change any file so phones pick up the new version.
-const CACHE = 'groundhog-day-v6';
+const CACHE = 'groundhog-day-v8';
 const SHELL = ['./', './index.html', './manifest.webmanifest', './icon-180.png', './icon-192.png', './icon-512.png'];
 
 self.addEventListener('install', e => {

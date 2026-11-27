@@ -167,7 +167,7 @@ input[type=range]{width:150px;accent-color:var(--amber)}
       <div class="row"><div class="lbl">Normal mornings</div><div class="stepper" data-key="mornings" data-step="1" data-min="1" data-max="8" data-dec="0"></div></div>
       <div class="row"><div class="lbl">Play for</div><div class="stepper" data-key="morningLen" data-step="0.5" data-min="1" data-max="60" data-unit=" s" data-dec="1"></div></div>
       <div class="row"><div class="lbl">Then fade over</div><div class="stepper" data-key="morningFade" data-step="0.1" data-min="0.1" data-max="5" data-unit=" s" data-dec="1"></div></div>
-      <div class="row"><div class="lbl">Radio click before the music</div><label class="switch"><input type="checkbox" data-key="morningClick"><span></span></label></div>
+      <div class="row"><div class="lbl">Clock sounds before the music<small>The flip-card clatter and the radio click</small></div><label class="switch"><input type="checkbox" data-key="morningClick"><span></span></label></div>
     </div>
 
     <h2>Fast morning</h2>
@@ -179,9 +179,9 @@ input[type=range]{width:150px;accent-color:var(--amber)}
 
     <h2>Finale</h2>
     <div class="panel">
-      <div class="row"><div class="lbl">Play for</div><div class="stepper" data-key="finaleLen" data-step="1" data-min="3" data-max="180" data-unit=" s" data-dec="0"></div></div>
+      <div class="row"><div class="lbl">Play for</div><div class="stepper" data-key="finaleLen" data-step="1" data-min="1" data-max="180" data-unit=" s" data-dec="0"></div></div>
       <div class="row"><div class="lbl">Then fade over</div><div class="stepper" data-key="finaleFade" data-step="0.5" data-min="0.5" data-max="10" data-unit=" s" data-dec="1"></div></div>
-      <div class="row"><div class="lbl">Radio click before the music</div><label class="switch"><input type="checkbox" data-key="finaleClick"><span></span></label></div>
+      <div class="row"><div class="lbl">Clock sounds<small>The flip-card clatter, the radio click and the date flip. Off means music only.</small></div><label class="switch"><input type="checkbox" data-key="finaleClick"><span></span></label></div>
       <div class="row"><div class="lbl">Show the date<small>FEB 2 all along, turning to FEB 3 at the finale</small></div><label class="switch"><input type="checkbox" data-key="showDate"><span></span></label></div>
     </div>
 
@@ -209,12 +209,11 @@ input[type=range]{width:150px;accent-color:var(--amber)}
         <button data-rot="0">0°</button><button data-rot="90">90°</button><button data-rot="180">180°</button><button data-rot="270">270°</button>
       </div></div>
       <div class="row"><div class="lbl">Show cue dots<small>Tiny dots under the clock that only you will notice</small></div><label class="switch"><input type="checkbox" data-key="showDots"><span></span></label></div>
-      <div class="row"><div class="lbl">Click and flap volume</div><input type="range" min="0" max="1.5" step="0.05" data-key="clickVol"></div>
+      <div class="row"><div class="lbl">Clock sounds volume</div><div class="stepper" data-key="clickVol" data-step="0.05" data-min="0" data-max="1.5" data-pct="1"></div></div>
     </div>
 
     <h2>Gestures on the clock</h2>
     <div class="panel gestures">
-      <p><b>Tap once</b> after opening the app to arm it. The clock brightens when it's ready.</p>
       <p><b>Tap anywhere</b> to start the mornings. In Automatic mode the normal mornings then follow one another by themselves. <b>Tap again</b> for the fast morning, and <b>again</b> for the finale. While music is playing, any tap fades it early instead.</p>
       <p><b>To start over:</b> hold one finger anywhere for 1 second, at any point. The clock dims briefly and returns to 5:59, FEB 2. Once the finale has finished, a single tap does the same.</p>
       <p style="margin:0"><b>Hold two fingers for 1 second</b> (or one finger for 4 seconds) to open this setup screen.</p>
@@ -230,7 +229,7 @@ input[type=range]{width:150px;accent-color:var(--amber)}
 
 <script>
 'use strict';
-const VERSION = '1.5.0';
+const VERSION = '1.7.0';
 const W = 1000, H = 620;
 const IDS = ['igyb', 'rhap'];
 const TRACK_INFO = {
@@ -238,13 +237,13 @@ const TRACK_INFO = {
   rhap: { name: 'Rhapsody on a Theme of Paganini', role: 'Finale' }
 };
 const DEFAULTS = {
-  v: 3, mode: 'timed', tapsWithKeys: true, gap: 3,
+  v: 5, mode: 'timed', tapsWithKeys: true, gap: 3,
   mornings: 3, morningLen: 11, morningFade: 1, morningClick: true,
   fastMorning: true, fastLen: 11, fastSpeed: 1.1,
-  finaleLen: 14, finaleFade: 3, finaleClick: false, showDate: true,
+  finaleLen: 5, finaleFade: 2, finaleClick: false, showDate: true,
   rotation: 90, showDots: false, clickVol: 0.8,
   nextKey: null, backKey: null,
-  tracks: { igyb: { start: 0, vol: 1 }, rhap: { start: 0, vol: 1 } }
+  tracks: { igyb: { start: 0, vol: 1 }, rhap: { start: 0, vol: 1.25 } }
 };
 // Start points for the recommended recordings: the iTunes Store purchases of
 // Sonny & Cher's "I Got You Babe" (1:49.85)
@@ -263,7 +262,17 @@ function loadSettings() {
   if (!raw) { firstRun = true; return s; }
   try {
     const saved = JSON.parse(raw);
-    if (saved && saved.v === 3) Object.assign(s, saved);
+    if (saved && saved.v >= 3 && saved.v <= 5) {
+      Object.assign(s, saved);
+      if (saved.v === 3) {   // 1.6 shortened the finale; move phones still on the old default
+        if (saved.finaleLen === 14 && saved.finaleFade === 3) { s.finaleLen = 5; s.finaleFade = 2; }
+      }
+      if (saved.v < 5) {     // 1.7 made the Rhapsody 25% louder by default
+        const r = saved.tracks && saved.tracks.rhap;
+        if (r && r.vol === 1) r.vol = 1.25;
+      }
+      if (saved.v < 5) { s.v = 5; migrated = true; }
+    }
     else if (saved && (saved.v === 1 || saved.v === 2)) {
       // The trigger scheme changed in 1.4, so older saved settings give way to the new
       // defaults. The music set-up (start points, volumes) and learned buttons are kept.
@@ -324,7 +333,7 @@ function initAudio() {
   master = ctx.createGain();
   meter = ctx.createAnalyser(); meter.fftSize = 1024;
   master.connect(comp); comp.connect(ctx.destination); comp.connect(meter);
-  ctx.onstatechange = () => { if (ctx.state !== 'running') setArmed(false); };
+  ctx.onstatechange = () => { S.armed = ctx.state === 'running'; };
 }
 
 function noiseBuffer(oc, seconds) {
@@ -580,13 +589,16 @@ function scheduleAudio(kind, buf, offset) {
   const L = fin ? settings.finaleLen : fast ? settings.fastLen : settings.morningLen;
   const F = fin ? settings.finaleFade : settings.morningFade;
   const rate = fast ? settings.fastSpeed : 1;
-  const withClick = fin ? settings.finaleClick : settings.morningClick;
+  // "Clock sounds" = the flip-card clatter and the radio click. Off means music only.
+  const sounds = fin ? settings.finaleClick : settings.morningClick;
   const t0 = ctx.currentTime + 0.05, cv = settings.clickVol, nodes = [];
-  nodes.push(playSfx(sfx.flap, t0, cv * 0.7));
-  nodes.push(playSfx(sfx.flap, t0 + 0.06, cv * 0.6));
-  nodes.push(playSfx(sfx.flap, t0 + 0.12, cv * 0.65));
-  let tc = t0 + 0.12, tm = t0 + 0.2;
-  if (withClick) { tc = t0 + 0.24; nodes.push(playSfx(sfx.click, tc, cv)); tm = tc + 0.08; }
+  let tc = t0, tm = t0 + 0.02;
+  if (sounds) {
+    nodes.push(playSfx(sfx.flap, t0, cv * 0.7));
+    nodes.push(playSfx(sfx.flap, t0 + 0.06, cv * 0.6));
+    nodes.push(playSfx(sfx.flap, t0 + 0.12, cv * 0.65));
+    tc = t0 + 0.24; nodes.push(playSfx(sfx.click, tc, cv)); tm = tc + 0.08;
+  }
   let music = null;
   if (buf) { music = startMusic(buf, offset, tm, L, F, settings.tracks[id].vol, rate); nodes.push(music); }
   return { kind, fin, t0, tc, tm, L, F, end: tm + L + F, music, nodes: nodes.filter(Boolean) };
@@ -601,14 +613,23 @@ function fire(kind) {
   later(cue.tm + cue.L, () => lampOff(cue.F));
   if (fin && settings.showDate) {
     const td = cue.tm + 1.0;
-    const n = playSfx(sfx.flap, td, settings.clickVol * 0.6); if (n) cue.nodes.push(n);
+    const n = settings.finaleClick ? playSfx(sfx.flap, td, settings.clickVol * 0.6) : null; if (n) cue.nodes.push(n);
     later(td, () => C.day.flip('3'));
   }
   return cue;
 }
 // Every tap or press cues the next part: the mornings, then the finale.
 function next(source) {
-  if (!S.armed) { arm(); return; }
+  // iOS only lets audio start from a tap, so the first tap unlocks it and then cues straight away.
+  if (S.resuming) return;
+  if (ctx.state !== 'running') {
+    S.resuming = true;
+    arm().then(() => { S.resuming = false; cue(source); });
+    return;
+  }
+  cue(source);
+}
+function cue(source) {
   if (S.phase === 'playing') {
     if (S.cur && ctx.currentTime - S.cur.tm > 0.9) fadeCurrent(Math.min(0.5, S.cur.F));
     return;
@@ -677,7 +698,7 @@ function cancelNightReset(snap) {
     rig.style.transition = 'none'; applyBrightness(); void rig.offsetWidth; rig.style.transition = '';
   }
 }
-function applyBrightness() { rig.style.opacity = S.armed ? '1' : '0.45'; }
+function applyBrightness() { rig.style.opacity = '1'; }
 function setArmed(v) { S.armed = v; applyBrightness(); updateHint(); }
 function arm() {
   try { if (navigator.audioSession) navigator.audioSession.type = 'playback'; } catch (e) {}
@@ -688,7 +709,8 @@ function arm() {
   const p = ctx.resume();
   requestWakeLock();
   const done = () => setArmed(ctx.state === 'running');
-  if (p && p.then) p.then(done, done); else done();
+  const wait = p && p.then ? p : Promise.resolve();
+  return Promise.race([wait, new Promise(r => setTimeout(r, 1500))]).then(done, done);
 }
 function updateDots() {
   const d = $('dots'); d.innerHTML = '';
@@ -699,7 +721,6 @@ function updateDots() {
 function updateHint() {
   const h = $('hint');
   if (!T.igyb.perf || !T.rhap.perf) h.textContent = 'Music not loaded. Hold two fingers on the screen to open setup.';
-  else if (!S.armed) h.textContent = 'Tap once to arm';
   else h.textContent = '';
 }
 function tick() {
@@ -722,7 +743,6 @@ async function requestWakeLock() {
 document.addEventListener('visibilitychange', () => {
   if (document.visibilityState === 'visible') {
     requestWakeLock();
-    if (ctx && ctx.state !== 'running') setArmed(false);
   } else if (ctx) {
     stopAll(); if (S.phase === 'playing') S.phase = 'idle';
   }
@@ -763,8 +783,7 @@ stage.addEventListener('pointercancel', pEnd);
 document.addEventListener('gesturestart', e => e.preventDefault());
 document.addEventListener('contextmenu', e => e.preventDefault());
 function onTap() {
-  if (!S.armed) { arm(); return; }
-  if (settings.mode === 'keys' && !settings.tapsWithKeys) return;
+  if (settings.mode === 'keys' && !settings.tapsWithKeys) { if (ctx.state !== 'running') arm(); return; }
   next('tap');
 }
 
@@ -822,8 +841,10 @@ function buildTracksUI() {
       '<div class="ctrls"><button data-load>Load file</button><button data-prev>Preview</button>' +
       (id === 'igyb' ? '<button data-prevfast>Preview fast</button>' : '') +
       (id === 'rhap' ? '<button data-climax>Find the climax</button>' : '') +
-      '<span style="flex:1"></span><span style="color:var(--muted);font-size:13px">Volume</span>' +
-      '<input type="range" min="0" max="2" step="0.05" data-vol></div><div class="err" data-err hidden></div>';
+      '</div>' +
+      '<div class="startline" style="margin:12px 0 0"><span style="color:var(--muted);margin-right:4px">Volume</span>' +
+      '<button data-v="-0.05" aria-label="Quieter">−</button><span class="val" data-vol></span>' +
+      '<button data-v="0.05" aria-label="Louder">+</button></div><div class="err" data-err hidden></div>';
     box.appendChild(el);
     const q = s => el.querySelector(s);
     q('[data-load]').onclick = () => $('file-' + id).click();
@@ -834,7 +855,11 @@ function buildTracksUI() {
       settings.tracks.rhap.start = findClimax(r.rms, settings.finaleLen); saveSettings(); refreshTrack(id);
     };
     el.querySelectorAll('[data-n]').forEach(b => b.onclick = () => nudge(id, parseFloat(b.dataset.n)));
-    const vol = q('[data-vol]'); vol.oninput = () => { settings.tracks[id].vol = parseFloat(vol.value); saveSettings(); };
+    el.querySelectorAll('[data-v]').forEach(b => b.onclick = () => {
+      const t = settings.tracks[id];
+      t.vol = Math.round(Math.max(0, Math.min(2, t.vol + parseFloat(b.dataset.v))) * 100) / 100;
+      saveSettings(); refreshTrack(id);
+    });
     const cv = q('[data-w]');
     cv.addEventListener('pointerdown', e => { if (!T[id].rec) return; waveDrag = id; cv.setPointerCapture(e.pointerId); setFromWave(id, e); });
     cv.addEventListener('pointermove', e => { if (waveDrag === id) setFromWave(id, e); });
@@ -858,7 +883,7 @@ function refreshTrack(id) {
   const el = $('tr-' + id), rec = T[id].rec, q = s => el.querySelector(s);
   q('[data-f]').textContent = rec ? rec.name + ' · ' + fmtTime(rec.duration) : 'No file loaded';
   q('[data-s]').textContent = rec ? fmtTime(settings.tracks[id].start) : '—';
-  q('[data-vol]').value = settings.tracks[id].vol;
+  q('[data-vol]').textContent = Math.round(settings.tracks[id].vol * 100) + '%';
   const pv = S.preview && S.preview.id === id ? S.preview.kind : null;
   q('[data-prev]').textContent = pv && pv !== 'fast' ? 'Stop' : 'Preview';
   if (id === 'igyb') { const pf = q('[data-prevfast]'); pf.textContent = pv === 'fast' ? 'Stop' : 'Preview fast'; pf.hidden = !settings.fastMorning; }
@@ -943,7 +968,7 @@ function buildSteppers() {
     const dec = +el.dataset.dec, unit = el.dataset.unit || '';
     el.innerHTML = '<button aria-label="Less">−</button><span class="val"></span><button aria-label="More">+</button>';
     const [minus, val, plus] = el.children;
-    const show = () => { val.textContent = (+settings[k]).toFixed(dec) + unit; };
+    const show = () => { val.textContent = el.dataset.pct ? Math.round(settings[k] * 100) + '%' : (+settings[k]).toFixed(dec) + unit; };
     const change = d => {
       settings[k] = Math.round(Math.max(min, Math.min(max, settings[k] + d)) * 100) / 100;
       saveSettings(); show(); drawAllWaves(); updateDots();
