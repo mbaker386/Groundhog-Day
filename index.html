@@ -1,0 +1,1042 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="Groundhog Day">
+<meta name="theme-color" content="#000000">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="apple-touch-icon" href="icon-180.png">
+<link rel="icon" href="icon-192.png">
+<title>Groundhog Day</title>
+<style>
+:root{
+  --walnut-hi:#4b2f1e; --walnut-lo:#1f130c;
+  --flap-hi:#33302d; --flap-mid:#2a2725; --flap-lo:#211f1d;
+  --ivory:#f1e7cf; --amber:#f0a640; --dial-ink:#8a7759; --needle:#c2412d;
+  --panel:#171513; --panel-line:#2a2622; --text:#ece4d4; --muted:#9d927f;
+}
+*{box-sizing:border-box}
+html,body{margin:0;height:100%;background:#000;color:var(--text);overflow:hidden;
+  -webkit-user-select:none;user-select:none;-webkit-touch-callout:none;-webkit-tap-highlight-color:transparent;
+  font-family:-apple-system,BlinkMacSystemFont,"Helvetica Neue",system-ui,sans-serif;}
+#stage{position:fixed;inset:0;touch-action:none;background:#000}
+#rig{position:absolute;left:50%;top:50%;width:1000px;height:620px;transform-origin:50% 50%;
+  transition:opacity .38s ease;will-change:opacity}
+
+/* ---------- the clock radio ---------- */
+.radio{position:absolute;inset:30px;border-radius:30px;
+  background:
+    repeating-linear-gradient(91deg, rgba(255,214,170,.035) 0 2px, transparent 2px 11px),
+    repeating-linear-gradient(88.5deg, rgba(0,0,0,.16) 0 1px, transparent 1px 29px),
+    linear-gradient(180deg,var(--walnut-hi),var(--walnut-lo));
+  box-shadow:inset 0 2px 0 rgba(255,228,196,.11), inset 0 -3px 0 rgba(0,0,0,.45), 0 30px 70px rgba(0,0,0,.7)}
+.face{position:absolute;left:34px;right:34px;top:34px;height:360px;border-radius:16px;
+  background:linear-gradient(180deg,#161312,#0b0908);
+  box-shadow:inset 0 4px 12px rgba(0,0,0,.85), 0 1px 0 rgba(255,228,196,.08)}
+.card{position:absolute;perspective:900px;border-radius:12px;box-shadow:0 8px 14px rgba(0,0,0,.55)}
+.card .half,.card .flap{position:absolute;left:0;right:0;height:50%;overflow:hidden;
+  -webkit-backface-visibility:hidden;backface-visibility:hidden}
+.card .top{top:0;border-radius:12px 12px 0 0;transform-origin:50% 100%;
+  background:linear-gradient(180deg,var(--flap-hi),var(--flap-mid));border-bottom:2px solid #060505}
+.card .bottom{bottom:0;border-radius:0 0 12px 12px;transform-origin:50% 0;
+  background:linear-gradient(180deg,#242220,var(--flap-lo))}
+.card .flap{visibility:hidden;z-index:2}
+.card span{position:absolute;left:0;right:0;height:200%;display:flex;align-items:center;justify-content:center;
+  color:var(--ivory);line-height:1;font-weight:700;font-stretch:condensed;
+  font-family:"HelveticaNeue-CondensedBold","Helvetica Neue Condensed","Avenir Next Condensed","Liberation Sans Narrow","Arial Narrow",sans-serif;
+  font-variant-numeric:tabular-nums}
+.card .top span{top:0}
+.card .bottom span{bottom:0}
+.card::before,.card::after{content:"";position:absolute;top:calc(50% - 10px);width:7px;height:20px;background:#090807;border-radius:2px;z-index:3}
+.card::before{left:-3px}.card::after{right:-3px}
+.card.big{top:54px;width:172px;height:252px}
+.card.big span{font-size:226px;letter-spacing:-3px}
+.card.small{top:214px;height:92px}
+.card.small span{font-size:56px;letter-spacing:1px}
+#c-h{left:30px}#c-m1{left:248px}#c-m2{left:430px}
+#c-mon{left:642px;width:126px}#c-day{left:776px;width:68px}
+.colon{position:absolute;left:213px;top:54px;width:24px;height:252px}
+.colon i{position:absolute;left:3px;width:18px;height:18px;border-radius:50%;background:var(--ivory);opacity:.85}
+.colon i:first-child{top:78px}.colon i:last-child{top:156px}
+.meridiem{position:absolute;left:652px;top:92px;display:flex;gap:22px;font:600 30px/1 "Helvetica Neue",system-ui,sans-serif;letter-spacing:2px}
+.meridiem b{color:var(--ivory);font-weight:600}.meridiem s{color:rgba(241,231,207,.16);text-decoration:none}
+.nodate #c-mon,.nodate #c-day{display:none}
+
+.dial{position:absolute;left:34px;right:34px;top:422px;height:84px;border-radius:12px;overflow:hidden;
+  background:linear-gradient(180deg,#1c1612,#110d0a);box-shadow:inset 0 3px 9px rgba(0,0,0,.85), 0 1px 0 rgba(255,228,196,.07)}
+.dial .lamp{position:absolute;inset:0;opacity:0;transition:opacity .2s ease;
+  background:radial-gradient(120% 140% at 50% 115%, rgba(240,166,64,.62), rgba(240,166,64,.16) 55%, rgba(240,166,64,0) 80%)}
+.dial.on .lamp{opacity:1}
+.dial .scale{position:absolute;left:96px;right:40px;top:0;bottom:0}
+.dial .tick{position:absolute;top:14px;width:2px;height:14px;background:var(--dial-ink);transition:background .3s}
+.dial .tick.minor{height:8px;opacity:.6}
+.dial .num{position:absolute;top:38px;transform:translateX(-50%);font:600 24px/1 "Helvetica Neue",system-ui,sans-serif;color:var(--dial-ink);transition:color .3s}
+.dial .band{position:absolute;left:26px;top:30px;font:600 24px/1 "Helvetica Neue",system-ui,sans-serif;letter-spacing:2px;color:var(--dial-ink);transition:color .3s}
+.dial .needle{position:absolute;top:8px;bottom:8px;width:3px;border-radius:2px;background:var(--needle);left:37%}
+.dial.on .num,.dial.on .band{color:#ffdca6}.dial.on .tick{background:#ffdca6}
+
+#dots{position:absolute;left:0;right:0;bottom:6px;display:flex;justify-content:center;gap:12px}
+#dots i{width:7px;height:7px;border-radius:50%;background:#2b2724}
+#dots i.done{background:#6d6355}
+#hint{position:absolute;left:0;right:0;bottom:2px;text-align:center;font:500 17px/1.2 system-ui,sans-serif;color:#7d705c}
+
+/* ---------- setup ---------- */
+#setup{position:fixed;inset:0;z-index:10;background:#0a0908;overflow-y:auto;-webkit-overflow-scrolling:touch;
+  -webkit-user-select:none;user-select:none;padding:env(safe-area-inset-top) env(safe-area-inset-right) env(safe-area-inset-bottom) env(safe-area-inset-left)}
+#setup[hidden]{display:none}
+.wrap{max-width:640px;margin:0 auto;padding:12px 16px 60px}
+.bar{position:sticky;top:0;z-index:2;display:flex;align-items:center;justify-content:space-between;
+  padding:12px 16px;margin:0 -16px 8px;background:rgba(10,9,8,.94);-webkit-backdrop-filter:blur(8px);backdrop-filter:blur(8px);border-bottom:1px solid var(--panel-line)}
+.bar h1{margin:0;font-size:20px;font-weight:650}
+h2{font-size:17px;font-weight:650;margin:26px 2px 8px;color:var(--text)}
+.panel{background:var(--panel);border:1px solid var(--panel-line);border-radius:14px;overflow:hidden}
+.row{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:12px 14px;min-height:52px;border-top:1px solid var(--panel-line)}
+.row:first-child{border-top:0}
+.row .lbl{flex:1;min-width:0}
+.row .lbl small{display:block;color:var(--muted);font-size:13px;margin-top:2px;line-height:1.35}
+.track{padding:14px;border-top:1px solid var(--panel-line)}
+.track:first-child{border-top:0}
+.track .head{display:flex;justify-content:space-between;align-items:baseline;gap:10px}
+.track .name{font-weight:650}
+.track .file{color:var(--muted);font-size:13px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;margin-top:2px}
+canvas.wave{display:block;width:100%;height:96px;margin:12px 0 10px;border-radius:10px;background:#0f0d0c;touch-action:none}
+.ctrls{display:flex;flex-wrap:wrap;gap:8px;align-items:center}
+button{font:inherit;font-size:15px;color:var(--text);background:#262220;border:1px solid #37312c;border-radius:10px;padding:9px 13px;min-height:40px}
+button:active{background:#332d29}
+button.primary{background:var(--amber);border-color:var(--amber);color:#1b1208;font-weight:650}
+button:focus-visible{outline:2px solid var(--amber);outline-offset:2px}
+.stepper{display:flex;align-items:center;gap:6px}
+.stepper .val{min-width:74px;text-align:center;font-variant-numeric:tabular-nums}
+.stepper button{min-width:42px;padding:9px 0}
+.startline{display:flex;align-items:center;gap:6px;flex-wrap:wrap;margin-bottom:10px}
+.startline .val{min-width:84px;text-align:center;font-variant-numeric:tabular-nums;font-size:17px}
+.seg{display:flex;background:#0f0d0c;border:1px solid var(--panel-line);border-radius:11px;padding:3px;gap:3px}
+.seg button{flex:1;border:0;background:transparent;min-height:36px;padding:7px 8px}
+.seg button.on{background:#3a332d;color:#fff}
+.switch{position:relative;width:52px;height:31px;flex:none}
+.switch input{position:absolute;opacity:0;width:100%;height:100%;margin:0}
+.switch span{position:absolute;inset:0;border-radius:16px;background:#3a3430;transition:background .15s}
+.switch span::after{content:"";position:absolute;left:3px;top:3px;width:25px;height:25px;border-radius:50%;background:#f4efe6;transition:transform .15s}
+.switch input:checked+span{background:var(--amber)}
+.switch input:checked+span::after{transform:translateX(21px)}
+.switch input:focus-visible+span{outline:2px solid var(--amber);outline-offset:2px}
+input[type=range]{width:150px;accent-color:var(--amber)}
+.note{color:var(--muted);font-size:13.5px;line-height:1.5;margin:8px 4px 0}
+.err{color:#ff9b7a;font-size:13.5px;margin-top:8px}
+.modehelp{padding:0 14px 12px;color:var(--muted);font-size:13.5px;line-height:1.45}
+.gestures{padding:12px 14px;line-height:1.55;font-size:14.5px}
+.gestures p{margin:0 0 6px}
+.status{color:var(--muted);font-size:12.5px;margin:22px 4px 0;line-height:1.6}
+@media (prefers-reduced-motion: reduce){ #rig{transition:none} }
+</style>
+</head>
+<body>
+<div id="stage">
+  <div id="rig">
+    <div class="radio">
+      <div class="face">
+        <div class="card big" id="c-h"></div>
+        <div class="colon"><i></i><i></i></div>
+        <div class="card big" id="c-m1"></div>
+        <div class="card big" id="c-m2"></div>
+        <div class="meridiem"><b>AM</b><s>PM</s></div>
+        <div class="card small" id="c-mon"></div>
+        <div class="card small" id="c-day"></div>
+      </div>
+      <div class="dial" id="dial"><div class="lamp"></div><div class="band">AM</div><div class="scale" id="scale"></div><div class="needle"></div></div>
+    </div>
+    <div id="dots"></div>
+    <div id="hint"></div>
+  </div>
+</div>
+
+<div id="setup" hidden>
+  <div class="wrap">
+    <div class="bar"><h1>Setup</h1><button class="primary" id="done">Done</button></div>
+
+    <h2>Music</h2>
+    <div class="panel" id="tracks"></div>
+    <p class="note">Load each song from Files. The app keeps its own copy on this phone, so it works offline and the original file can be moved or deleted afterwards. Tap the waveform to set where playback starts, fine-tune with the buttons, and listen with Preview. On I Got You Babe, the bright section plays each morning and the faint extension up to the dashed line is what the fast morning covers.</p>
+
+    <h2>Mornings</h2>
+    <div class="panel">
+      <div class="row"><div class="lbl">Normal mornings</div><div class="stepper" data-key="mornings" data-step="1" data-min="1" data-max="8" data-dec="0"></div></div>
+      <div class="row"><div class="lbl">Play for</div><div class="stepper" data-key="morningLen" data-step="0.5" data-min="1" data-max="60" data-unit=" s" data-dec="1"></div></div>
+      <div class="row"><div class="lbl">Then fade over</div><div class="stepper" data-key="morningFade" data-step="0.1" data-min="0.1" data-max="5" data-unit=" s" data-dec="1"></div></div>
+      <div class="row"><div class="lbl">Radio click before the music</div><label class="switch"><input type="checkbox" data-key="morningClick"><span></span></label></div>
+    </div>
+
+    <h2>Fast morning</h2>
+    <div class="panel">
+      <div class="row"><div class="lbl">Add a fast morning<small>The desperate phase: one more morning after the normal ones, with the song sped up. Same click and fade.</small></div><label class="switch"><input type="checkbox" data-key="fastMorning"><span></span></label></div>
+      <div class="row"><div class="lbl">Play for</div><div class="stepper" data-key="fastLen" data-step="0.5" data-min="1" data-max="60" data-unit=" s" data-dec="1"></div></div>
+      <div class="row"><div class="lbl">Speed<small>The pitch rises with the speed, like a tape running fast</small></div><div class="stepper" data-key="fastSpeed" data-step="0.1" data-min="1" data-max="2.5" data-unit="×" data-dec="1"></div></div>
+    </div>
+
+    <h2>Finale</h2>
+    <div class="panel">
+      <div class="row"><div class="lbl">Play for</div><div class="stepper" data-key="finaleLen" data-step="1" data-min="3" data-max="180" data-unit=" s" data-dec="0"></div></div>
+      <div class="row"><div class="lbl">Then fade over</div><div class="stepper" data-key="finaleFade" data-step="0.5" data-min="0.5" data-max="10" data-unit=" s" data-dec="1"></div></div>
+      <div class="row"><div class="lbl">Radio click before the music</div><label class="switch"><input type="checkbox" data-key="finaleClick"><span></span></label></div>
+      <div class="row"><div class="lbl">Show the date<small>FEB 2 all along, turning to FEB 3 at the finale</small></div><label class="switch"><input type="checkbox" data-key="showDate"><span></span></label></div>
+    </div>
+
+    <h2>Triggers</h2>
+    <div class="panel">
+      <div class="row"><div class="seg" id="modeSeg" style="flex:1">
+        <button data-mode="tap">Tap screen</button><button data-mode="keys">Page-turner</button><button data-mode="timed">Timed</button>
+      </div></div>
+      <div class="modehelp" id="modeHelp"></div>
+      <div id="keysRows">
+        <div class="row"><div class="lbl">Next button<small id="nextKeyLbl"></small></div><button id="learnNext">Learn</button></div>
+        <div class="row"><div class="lbl">Back button<small id="backKeyLbl"></small></div><button id="learnBack">Learn</button></div>
+        <div class="row"><div class="lbl">Screen taps also work<small>A backup if the page-turner disconnects</small></div><label class="switch"><input type="checkbox" data-key="tapsWithKeys"><span></span></label></div>
+        <div class="row"><div class="lbl">Last button pressed</div><div id="lastKey" style="color:var(--muted)">None yet</div></div>
+      </div>
+      <div id="timedRows">
+        <div class="row"><div class="lbl">Silence between mornings</div><div class="stepper" data-key="gap" data-step="0.5" data-min="0.5" data-max="60" data-unit=" s" data-dec="1"></div></div>
+        <div class="row"><div class="lbl">Silence before the fast morning<small>Room for the "novelty wears off" patter</small></div><div class="stepper" data-key="fastGap" data-step="1" data-min="1" data-max="120" data-unit=" s" data-dec="0"></div></div>
+      </div>
+    </div>
+
+    <h2>Display and sound</h2>
+    <div class="panel">
+      <div class="row"><div class="lbl">Rotate the clock<small>Use 90° to get a landscape clock while the phone's rotation lock is on</small></div></div>
+      <div class="row" style="border-top:0;padding-top:0"><div class="seg" id="rotSeg" style="flex:1">
+        <button data-rot="0">0°</button><button data-rot="90">90°</button><button data-rot="180">180°</button><button data-rot="270">270°</button>
+      </div></div>
+      <div class="row"><div class="lbl">Show cue dots<small>Tiny dots under the clock that only you will notice</small></div><label class="switch"><input type="checkbox" data-key="showDots"><span></span></label></div>
+      <div class="row"><div class="lbl">Click and flap volume</div><input type="range" min="0" max="1.5" step="0.05" data-key="clickVol"></div>
+    </div>
+
+    <h2>Gestures on the clock</h2>
+    <div class="panel gestures">
+      <p><b>Tap once</b> after opening the app to arm it. The clock brightens when it's ready.</p>
+      <p><b>Tap the time</b> (left side of the clock) for the next morning. <b>Tap AM or the date</b> (right side) for the finale. While music is playing, any tap fades it early instead.</p>
+      <p><b>Hold one finger for 1 second</b> to reset to the first morning. The clock dims briefly to confirm.</p>
+      <p style="margin:0"><b>Hold two fingers for 1 second</b> (or one finger for 4 seconds) to open this setup screen.</p>
+    </div>
+    <div class="status" id="status"></div>
+  </div>
+</div>
+
+<input type="file" id="file-igyb" accept="audio/*,.m4a,.mp3,.aac,.wav,.aif,.aiff,.caf" hidden>
+<input type="file" id="file-rhap" accept="audio/*,.m4a,.mp3,.aac,.wav,.aif,.aiff,.caf" hidden>
+
+<script>
+'use strict';
+const VERSION = '1.1.0';
+const W = 1000, H = 620;
+const IDS = ['igyb', 'rhap'];
+const TRACK_INFO = {
+  igyb: { name: 'I Got You Babe', role: 'Mornings' },
+  rhap: { name: 'Rhapsody on a Theme of Paganini', role: 'Finale' }
+};
+const DEFAULTS = {
+  v: 2, mode: 'tap', tapsWithKeys: true, gap: 8, fastGap: 15,
+  mornings: 3, morningLen: 10, morningFade: 0.6, morningClick: true,
+  fastMorning: true, fastLen: 10, fastSpeed: 1.5,
+  finaleLen: 15, finaleFade: 3, finaleClick: true, showDate: true,
+  rotation: 0, showDots: false, clickVol: 0.8,
+  nextKey: null, backKey: null,
+  tracks: { igyb: { start: 0, vol: 1 }, rhap: { start: 0, vol: 1 } }
+};
+const NEXT_KEYS = ['ArrowRight', 'ArrowDown', 'PageDown', ' ', 'Spacebar', 'Enter'];
+const BACK_KEYS = ['ArrowLeft', 'ArrowUp', 'PageUp'];
+
+/* ---------------- settings ---------------- */
+let firstRun = false;
+function loadSettings() {
+  const s = JSON.parse(JSON.stringify(DEFAULTS));
+  let raw = null;
+  try { raw = localStorage.getItem('gd-settings'); } catch (e) {}
+  if (!raw) { firstRun = true; return s; }
+  try {
+    const saved = JSON.parse(raw);
+    if (saved && (saved.v === 1 || saved.v === 2)) {
+      if (saved.v === 1 && saved.finaleLen === 20) saved.finaleLen = 15;   // old default
+      saved.v = 2;
+      Object.assign(s, saved);
+      s.tracks = { igyb: Object.assign({}, DEFAULTS.tracks.igyb, saved.tracks && saved.tracks.igyb),
+                   rhap: Object.assign({}, DEFAULTS.tracks.rhap, saved.tracks && saved.tracks.rhap) };
+    }
+  } catch (e) {}
+  return s;
+}
+let settings = loadSettings();
+function saveSettings() { try { localStorage.setItem('gd-settings', JSON.stringify(settings)); } catch (e) {} }
+
+/* ---------------- storage (IndexedDB) ---------------- */
+const DB = {
+  db: null,
+  open() {
+    return new Promise((res, rej) => {
+      const r = indexedDB.open('groundhog-day', 1);
+      r.onupgradeneeded = () => r.result.createObjectStore('tracks', { keyPath: 'id' });
+      r.onsuccess = () => { this.db = r.result; res(); };
+      r.onerror = () => rej(r.error);
+    });
+  },
+  get(id) {
+    return new Promise((res, rej) => {
+      const q = this.db.transaction('tracks').objectStore('tracks').get(id);
+      q.onsuccess = () => res(q.result || null); q.onerror = () => rej(q.error);
+    });
+  },
+  put(rec) {
+    return new Promise((res, rej) => {
+      const tx = this.db.transaction('tracks', 'readwrite');
+      tx.objectStore('tracks').put(rec);
+      tx.oncomplete = () => res(); tx.onerror = () => rej(tx.error);
+    });
+  }
+};
+
+/* ---------------- audio ---------------- */
+let ctx, master, meter;
+const sfx = {};
+const T = { igyb: { rec: null, full: null, perf: null }, rhap: { rec: null, full: null, perf: null } };
+
+function initAudio() {
+  try { if (navigator.audioSession) navigator.audioSession.type = 'playback'; } catch (e) {}
+  ctx = new (window.AudioContext || window.webkitAudioContext)({ latencyHint: 'interactive' });
+  const comp = ctx.createDynamicsCompressor();
+  comp.threshold.value = -3; comp.knee.value = 3; comp.ratio.value = 12;
+  comp.attack.value = 0.002; comp.release.value = 0.2;
+  master = ctx.createGain();
+  meter = ctx.createAnalyser(); meter.fftSize = 1024;
+  master.connect(comp); comp.connect(ctx.destination); comp.connect(meter);
+  ctx.onstatechange = () => { if (ctx.state !== 'running') setArmed(false); };
+}
+
+function noiseBuffer(oc, seconds) {
+  const b = oc.createBuffer(1, Math.ceil(seconds * oc.sampleRate), oc.sampleRate);
+  const d = b.getChannelData(0); let s = 0x2545F491;
+  for (let i = 0; i < d.length; i++) { s ^= s << 13; s ^= s >>> 17; s ^= s << 5; d[i] = ((s >>> 0) / 4294967296) * 2 - 1; }
+  return b;
+}
+function burst(oc, noise, t, type, freq, q, amp, decay, off) {
+  const src = oc.createBufferSource(); src.buffer = noise;
+  const f = oc.createBiquadFilter(); f.type = type; f.frequency.value = freq; f.Q.value = q;
+  const g = oc.createGain();
+  g.gain.setValueAtTime(0, t); g.gain.linearRampToValueAtTime(amp, t + 0.0008);
+  g.gain.setTargetAtTime(0, t + 0.0008, decay / 3);
+  src.connect(f); f.connect(g); g.connect(oc.destination); src.start(t, off || 0);
+}
+function tone(oc, t, freq, amp, decay) {
+  const o = oc.createOscillator(); o.frequency.value = freq;
+  const g = oc.createGain();
+  g.gain.setValueAtTime(0, t); g.gain.linearRampToValueAtTime(amp, t + 0.001);
+  g.gain.setTargetAtTime(0, t + 0.001, decay / 3);
+  o.connect(g); g.connect(oc.destination); o.start(t); o.stop(t + decay * 2 + 0.01);
+}
+function hiss(oc, noise, t, end, amp) {
+  const src = oc.createBufferSource(); src.buffer = noise;
+  const f = oc.createBiquadFilter(); f.type = 'bandpass'; f.frequency.value = 1500; f.Q.value = 0.6;
+  const g = oc.createGain();
+  g.gain.setValueAtTime(0, t); g.gain.linearRampToValueAtTime(amp, t + 0.03);
+  g.gain.setTargetAtTime(0, t + 0.04, (end - t) / 4);
+  src.connect(f); f.connect(g); g.connect(oc.destination); src.start(t, 0.2);
+}
+async function renderOffline(seconds, build) {
+  const OC = window.OfflineAudioContext || window.webkitOfflineAudioContext;
+  const sr = ctx.sampleRate;
+  const oc = new OC(1, Math.ceil(seconds * sr), sr);
+  build(oc, noiseBuffer(oc, seconds + 0.5));
+  const buf = await oc.startRendering();
+  const d = buf.getChannelData(0); let pk = 0;
+  for (let i = 0; i < d.length; i++) pk = Math.max(pk, Math.abs(d[i]));
+  if (pk > 0) for (let i = 0; i < d.length; i++) d[i] *= 0.9 / pk;
+  return buf;
+}
+async function renderSfx() {
+  // one flip-card flap: a light plastic clack
+  sfx.flap = await renderOffline(0.09, (oc, n) => {
+    burst(oc, n, 0, 'bandpass', 2600, 0.9, 0.9, 0.03, 0.01);
+    burst(oc, n, 0, 'highpass', 6000, 0.7, 0.45, 0.006, 0.05);
+    tone(oc, 0, 240, 0.22, 0.03);
+  });
+  // the clock radio switching on: snap, thunk, a breath of static
+  sfx.click = await renderOffline(0.5, (oc, n) => {
+    burst(oc, n, 0, 'highpass', 1800, 0.7, 1.0, 0.007, 0.1);
+    tone(oc, 0, 130, 0.7, 0.06);
+    burst(oc, n, 0.002, 'bandpass', 900, 1.2, 0.5, 0.025, 0.15);
+    burst(oc, n, 0.021, 'highpass', 2500, 0.7, 0.45, 0.005, 0.3);
+    hiss(oc, n, 0.03, 0.38, 0.05);
+  });
+}
+
+function playSfx(buf, when, vol) {
+  if (!buf || vol <= 0) return null;
+  const s = ctx.createBufferSource(); s.buffer = buf;
+  const g = ctx.createGain(); g.gain.value = vol;
+  s.connect(g); g.connect(master); s.start(when);
+  return { src: s, g, sfx: true };
+}
+
+// gain envelope as a list of [time, value] points, linear between them
+function cosFade(points, t, v, dur) {
+  for (let k = 1; k <= 10; k++) {
+    const x = k / 10;
+    points.push([t + dur * x, v * Math.cos(x * Math.PI / 2)]);
+  }
+}
+function envValue(pts, t) {
+  if (t <= pts[0][0]) return pts[0][1];
+  for (let i = 1; i < pts.length; i++) {
+    if (t <= pts[i][0]) {
+      const [t0, v0] = pts[i - 1], [t1, v1] = pts[i];
+      return t1 === t0 ? v1 : v0 + (v1 - v0) * (t - t0) / (t1 - t0);
+    }
+  }
+  return pts[pts.length - 1][1];
+}
+function startMusic(buf, offset, tm, L, F, vol, rate) {
+  const src = ctx.createBufferSource(); src.buffer = buf;
+  src.playbackRate.value = rate || 1;
+  const g = ctx.createGain(); src.connect(g); g.connect(master);
+  const pts = [[tm, 0], [tm + 0.012, vol], [tm + L, vol]];
+  cosFade(pts, tm + L, vol, F);
+  const p = g.gain; p.setValueAtTime(0, tm);
+  for (let i = 1; i < pts.length; i++) p.linearRampToValueAtTime(pts[i][1], pts[i][0]);
+  src.start(tm, Math.max(0, offset));
+  src.stop(tm + L + F + 0.05);
+  return { src, g, pts, stopAt: tm + L + F };
+}
+function fadeNode(m, dur) {
+  const t = ctx.currentTime + 0.005;
+  if (m.sfx) { try { m.g.gain.setTargetAtTime(0, t, 0.02); m.src.stop(t + 0.1); } catch (e) {} return; }
+  if (t >= m.stopAt) return;
+  const v = envValue(m.pts, t), p = m.g.gain;
+  if (p.cancelAndHoldAtTime) p.cancelAndHoldAtTime(t); else p.cancelScheduledValues(t);
+  p.setValueAtTime(v, t);
+  const pts = [[t, v]]; cosFade(pts, t, v, dur);
+  for (let i = 1; i < pts.length; i++) p.linearRampToValueAtTime(pts[i][1], pts[i][0]);
+  m.pts = pts; m.stopAt = t + dur;
+  try { m.src.stop(t + dur + 0.03); } catch (e) {}
+}
+
+function decode(arrayBuffer) {
+  return new Promise((res, rej) => {
+    const p = ctx.decodeAudioData(arrayBuffer.slice(0), res, rej);
+    if (p && p.then) p.then(res, rej);
+  });
+}
+function analyse(buf) {
+  const n = buf.length, ch = buf.numberOfChannels, sr = buf.sampleRate;
+  const chans = []; for (let c = 0; c < ch; c++) chans.push(buf.getChannelData(c));
+  const BINS = 1200, peaks = new Array(BINS).fill(0);
+  const hop = Math.max(1, Math.floor(sr / 10)), rms = [];
+  let acc = 0, cnt = 0;
+  for (let i = 0; i < n; i++) {
+    let v = 0; for (let c = 0; c < ch; c++) v += chans[c][i]; v /= ch;
+    const b = Math.min(BINS - 1, Math.floor(i * BINS / n));
+    const a = v < 0 ? -v : v; if (a > peaks[b]) peaks[b] = a;
+    acc += v * v; if (++cnt === hop) { rms.push(Math.sqrt(acc / cnt)); acc = 0; cnt = 0; }
+  }
+  return { peaks, rms };
+}
+// Start of the loudest stretch, nudged back to where the swell arrives.
+function findClimax(rms, L) {
+  const db = rms.map(v => 20 * Math.log10(v + 1e-6)), n = db.length;
+  const W = Math.max(10, Math.round(L * 10));
+  if (n < W + 40) return 0;
+  const pre = [0]; for (let i = 0; i < n; i++) pre.push(pre[i] + db[i]);
+  const mean = (a, b) => { a = Math.max(0, a); b = Math.min(n, b); return b > a ? (pre[b] - pre[a]) / (b - a) : -120; };
+  let w = 0, best = -1e9;
+  for (let i = 0; i + W <= n; i++) { const m = mean(i, i + W); if (m > best) { best = m; w = i; } }
+  let ir = w, rise = -1e9;
+  for (let i = Math.max(30, w - 50); i <= Math.min(n - 20, w + 50); i++) {
+    const r = mean(i, i + 20) - mean(i - 30, i); if (r > rise) { rise = r; ir = i; }
+  }
+  return Math.max(0, (ir - 5) / 10);
+}
+
+// Seconds of the recording a cue uses (the fast morning eats through it faster).
+function clipLength(id) {
+  if (id === 'rhap') return settings.finaleLen + settings.finaleFade;
+  const normal = settings.morningLen + settings.morningFade;
+  const fast = settings.fastMorning ? (settings.fastLen + settings.morningFade) * settings.fastSpeed : 0;
+  return Math.max(normal, fast);
+}
+function buildPerf(id) {
+  const full = T[id].full;
+  if (!full) return;
+  const sr = full.sampleRate, s0 = Math.min(full.length - 1, Math.floor(settings.tracks[id].start * sr));
+  const n = Math.max(1, Math.min(full.length - s0, Math.ceil((clipLength(id) + 0.3) * sr)));
+  const b = ctx.createBuffer(full.numberOfChannels, n, sr);
+  for (let c = 0; c < full.numberOfChannels; c++) b.getChannelData(c).set(full.getChannelData(c).subarray(s0, s0 + n));
+  T[id].perf = b;
+}
+async function ensureFull(id) {
+  if (!T[id].full && T[id].rec) T[id].full = await decode(T[id].rec.data);
+  return T[id].full;
+}
+
+/* ---------------- flip cards ---------------- */
+class Flip {
+  constructor(el, val) {
+    this.el = el; this.val = val; this.anims = null;
+    el.innerHTML = '<div class="half top"><span></span></div><div class="half bottom"><span></span></div>' +
+                   '<div class="flap top"><span></span></div><div class="flap bottom"><span></span></div>';
+    [this.top, this.bot, this.ft, this.fb] = el.children;
+    this.set(val);
+  }
+  txt(part, v) { part.firstChild.textContent = v; }
+  set(v) {
+    this.cancel(); this.val = v;
+    [this.top, this.bot, this.ft, this.fb].forEach(p => this.txt(p, v));
+    this.ft.style.visibility = this.fb.style.visibility = 'hidden';
+  }
+  flip(v, dur) {
+    dur = dur || 320;
+    if (v === this.val) return;
+    this.cancel();
+    const old = this.val; this.val = v;
+    this.txt(this.top, v); this.txt(this.bot, old); this.txt(this.ft, old); this.txt(this.fb, v);
+    this.ft.style.visibility = this.fb.style.visibility = 'visible';
+    if (!this.ft.animate || matchMedia('(prefers-reduced-motion: reduce)').matches) { this.set(v); return; }
+    const a1 = this.ft.animate([{ transform: 'rotateX(0deg)', filter: 'brightness(1)' }, { transform: 'rotateX(-90deg)', filter: 'brightness(.5)' }],
+                               { duration: dur / 2, easing: 'cubic-bezier(.55,0,1,.6)', fill: 'forwards' });
+    const a2 = this.fb.animate([{ transform: 'rotateX(90deg)', filter: 'brightness(.5)' }, { transform: 'rotateX(0deg)', filter: 'brightness(1)' }],
+                               { duration: dur / 2, delay: dur / 2, easing: 'cubic-bezier(.2,.7,.35,1)', fill: 'both' });
+    this.anims = [a1, a2];
+    a2.onfinish = () => { if (this.anims && this.anims[1] === a2) this.set(v); };
+  }
+  cancel() {
+    if (!this.anims) return;
+    const a = this.anims; this.anims = null; a.forEach(x => x.cancel());
+    this.txt(this.bot, this.val);
+    this.ft.style.visibility = this.fb.style.visibility = 'hidden';
+  }
+}
+const $ = id => document.getElementById(id);
+const rig = $('rig'), dial = $('dial');
+let C = {};
+function buildClock() {
+  C.h = new Flip($('c-h'), '5'); C.m1 = new Flip($('c-m1'), '5'); C.m2 = new Flip($('c-m2'), '9');
+  C.mon = new Flip($('c-mon'), 'FEB'); C.day = new Flip($('c-day'), '2');
+  const scale = $('scale'), nums = [53, 60, 70, 80, 100, 120, 140, 160];
+  const pos = f => (Math.log(f) - Math.log(53)) / (Math.log(160) - Math.log(53));
+  nums.forEach(f => {
+    const x = pos(f) * 100;
+    const t = document.createElement('div'); t.className = 'tick'; t.style.left = x + '%'; scale.appendChild(t);
+    const l = document.createElement('div'); l.className = 'num'; l.style.left = x + '%'; l.textContent = f; scale.appendChild(l);
+  });
+  for (let f = 55; f < 160; f += 5) {
+    if (nums.includes(f)) continue;
+    const t = document.createElement('div'); t.className = 'tick minor'; t.style.left = pos(f) * 100 + '%'; scale.appendChild(t);
+  }
+}
+function setClockNight() {
+  C.h.set('5'); C.m1.set('5'); C.m2.set('9'); C.mon.set('FEB'); C.day.set('2');
+}
+function lampOn() { dial.querySelector('.lamp').style.transition = 'opacity .18s ease'; dial.classList.add('on'); }
+function lampOff(dur) { dial.querySelector('.lamp').style.transition = 'opacity ' + Math.max(0.1, dur) + 's ease'; dial.classList.remove('on'); }
+
+let rigScale = 1;
+// Which part of the clock a screen point falls on: the time (left) or AM / the date (right).
+const SPLIT_X = 686;   // in clock coordinates: between the last minute card and the AM/date column
+function zoneAt(x, y) {
+  const r = ((settings.rotation % 360) + 360) % 360, a = -r * Math.PI / 180;
+  const dx = x - innerWidth / 2, dy = y - innerHeight / 2;
+  const rx = (dx * Math.cos(a) - dy * Math.sin(a)) / rigScale + W / 2;
+  return rx < SPLIT_X ? 'time' : 'finale';
+}
+function layout() {
+  const r =((settings.rotation % 360) + 360) % 360, side = r === 90 || r === 270;
+  const aw = side ? innerHeight : innerWidth, ah = side ? innerWidth : innerHeight;
+  const s = Math.min(aw / W, ah / H) * 0.98;
+  rigScale = s;
+  rig.style.transform = 'translate(-50%,-50%) rotate(' + r + 'deg) scale(' + s + ')';
+  rig.querySelector('.face').classList.toggle('nodate', !settings.showDate);
+}
+
+/* ---------------- cue engine ---------------- */
+// S.index counts the mornings already played; the finale is separate and can be fired any time.
+const S = { armed: false, index: 0, finaleDone: false, history: [], phase: 'idle', cur: null, autoAt: null,
+            timeouts: [], resetTimers: [], preview: null, persisted: null };
+function mornings() {
+  const a = []; for (let i = 0; i < settings.mornings; i++) a.push('morning');
+  if (settings.fastMorning) a.push('fast');
+  return a;
+}
+function later(ctxTime, fn) {
+  const id = setTimeout(fn, Math.max(0, (ctxTime - ctx.currentTime) * 1000));
+  S.timeouts.push(id); return id;
+}
+
+// Schedules the sound of one cue. Returns timings and nodes.
+function scheduleAudio(kind, buf, offset) {
+  const fin = kind === 'finale', fast = kind === 'fast', id = fin ? 'rhap' : 'igyb';
+  const L = fin ? settings.finaleLen : fast ? settings.fastLen : settings.morningLen;
+  const F = fin ? settings.finaleFade : settings.morningFade;
+  const rate = fast ? settings.fastSpeed : 1;
+  const withClick = fin ? settings.finaleClick : settings.morningClick;
+  const t0 = ctx.currentTime + 0.05, cv = settings.clickVol, nodes = [];
+  nodes.push(playSfx(sfx.flap, t0, cv * 0.7));
+  nodes.push(playSfx(sfx.flap, t0 + 0.06, cv * 0.6));
+  nodes.push(playSfx(sfx.flap, t0 + 0.12, cv * 0.65));
+  let tc = t0 + 0.12, tm = t0 + 0.2;
+  if (withClick) { tc = t0 + 0.24; nodes.push(playSfx(sfx.click, tc, cv)); tm = tc + 0.08; }
+  let music = null;
+  if (buf) { music = startMusic(buf, offset, tm, L, F, settings.tracks[id].vol, rate); nodes.push(music); }
+  return { kind, fin, t0, tc, tm, L, F, end: tm + L + F, music, nodes: nodes.filter(Boolean) };
+}
+function fire(kind) {
+  const fin = kind === 'finale';
+  const cue = scheduleAudio(kind, T[fin ? 'rhap' : 'igyb'].perf, 0);
+  later(cue.t0, () => C.m2.flip('0'));
+  later(cue.t0 + 0.06, () => C.m1.flip('0'));
+  later(cue.t0 + 0.12, () => C.h.flip('6'));
+  later(cue.tc, lampOn);
+  later(cue.tm + cue.L, () => lampOff(cue.F));
+  if (fin && settings.showDate) {
+    const td = cue.tm + 1.0;
+    const n = playSfx(sfx.flap, td, settings.clickVol * 0.6); if (n) cue.nodes.push(n);
+    later(td, () => C.day.flip('3'));
+  }
+  return cue;
+}
+// zone: 'time' (next morning only), 'finale' (finale only), or undefined for
+// page-turner / timed triggers (next morning, then the finale).
+function next(source, zone) {
+  if (!S.armed) { arm(); return; }
+  if (S.phase === 'playing') {
+    if (S.cur && ctx.currentTime - S.cur.tm > 0.9) fadeCurrent(Math.min(0.5, S.cur.F));
+    return;
+  }
+  if (S.finaleDone) return;
+  const list = mornings(), more = S.index < list.length;
+  let kind;
+  if (zone === 'finale') kind = 'finale';
+  else if (zone === 'time') { if (!more) return; kind = list[S.index]; }
+  else if (source === 'auto') { if (!more) return; kind = list[S.index]; }
+  else kind = more ? list[S.index] : 'finale';
+  S.autoAt = null; cancelNightReset(true);
+  if (kind === 'finale') { S.history.push({ finale: true }); S.finaleDone = true; }
+  else { S.history.push({ index: S.index }); S.index++; }
+  S.phase = 'playing';
+  S.cur = fire(kind);
+  updateDots();
+}
+function fadeCurrent(dur) {
+  if (!S.cur) return;
+  if (S.cur.music) fadeNode(S.cur.music, dur);
+  S.cur.end = Math.min(S.cur.end, ctx.currentTime + dur);
+  lampOff(dur);
+}
+function onCueEnd() {
+  const fin = S.cur.fin; S.cur = null;
+  S.timeouts.forEach(clearTimeout); S.timeouts = [];
+  lampOff(0.1);
+  if (fin) { S.phase = 'done'; return; }
+  S.phase = 'idle';
+  nightReset(0.45);
+  const list = mornings();
+  if (settings.mode === 'timed' && S.index < list.length)
+    S.autoAt = ctx.currentTime + (list[S.index] === 'fast' ? settings.fastGap : settings.gap);
+}
+function stopAll() {
+  S.timeouts.forEach(clearTimeout); S.timeouts = [];
+  S.autoAt = null;
+  const kill = c => c && c.nodes.forEach(n => fadeNode(n, 0.08));
+  kill(S.cur); kill(S.preview);
+  S.cur = null; S.preview = null;
+  lampOff(0.15);
+}
+function reset() {
+  stopAll(); S.index = 0; S.finaleDone = false; S.history = []; S.phase = 'idle';
+  cancelNightReset(false); nightReset(0); updateDots();
+}
+function back() {
+  stopAll();
+  const h = S.history.pop();
+  if (h && h.finale) S.finaleDone = false;
+  else if (h) S.index = h.index;
+  S.phase = 'idle'; cancelNightReset(false); nightReset(0); updateDots();
+}
+function nightReset(delay) {
+  const t1 = setTimeout(() => {
+    rig.style.opacity = '0.12';
+    const t2 = setTimeout(() => { setClockNight(); applyBrightness(); }, 400);
+    S.resetTimers.push(t2);
+  }, delay * 1000);
+  S.resetTimers.push(t1);
+}
+function cancelNightReset(snap) {
+  const pending = S.resetTimers.length > 0;
+  S.resetTimers.forEach(clearTimeout); S.resetTimers = [];
+  if (snap && (pending || C.h.val !== '5')) {
+    setClockNight();
+    rig.style.transition = 'none'; applyBrightness(); void rig.offsetWidth; rig.style.transition = '';
+  }
+}
+function applyBrightness() { rig.style.opacity = S.armed ? '1' : '0.45'; }
+function setArmed(v) { S.armed = v; applyBrightness(); updateHint(); }
+function arm() {
+  try { if (navigator.audioSession) navigator.audioSession.type = 'playback'; } catch (e) {}
+  try { // unlock within the gesture
+    const b = ctx.createBuffer(1, 1, ctx.sampleRate), s = ctx.createBufferSource();
+    s.buffer = b; s.connect(ctx.destination); s.start(0);
+  } catch (e) {}
+  const p = ctx.resume();
+  requestWakeLock();
+  const done = () => setArmed(ctx.state === 'running');
+  if (p && p.then) p.then(done, done); else done();
+}
+function updateDots() {
+  const d = $('dots'); d.innerHTML = '';
+  if (!settings.showDots) return;
+  mornings().forEach((k, i) => { const e = document.createElement('i'); if (i < S.index) e.className = 'done'; d.appendChild(e); });
+  const f = document.createElement('i'); f.style.marginLeft = '14px'; if (S.finaleDone) f.className = 'done'; d.appendChild(f);
+}
+function updateHint() {
+  const h = $('hint');
+  if (!T.igyb.perf || !T.rhap.perf) h.textContent = 'Music not loaded. Hold two fingers on the screen to open setup.';
+  else if (!S.armed) h.textContent = 'Tap once to arm';
+  else h.textContent = '';
+}
+function tick() {
+  const now = ctx.currentTime;
+  if (S.phase === 'playing' && S.cur && now >= S.cur.end) onCueEnd();
+  if (S.autoAt != null && S.phase === 'idle' && now >= S.autoAt) { S.autoAt = null; next('auto'); }
+  if (S.preview && now >= S.preview.end) { S.preview = null; drawAllWaves(); }
+}
+
+/* ---------------- wake lock ---------------- */
+let wakeLock = null;
+async function requestWakeLock() {
+  try {
+    if ('wakeLock' in navigator && document.visibilityState === 'visible' && !wakeLock) {
+      wakeLock = await navigator.wakeLock.request('screen');
+      wakeLock.addEventListener('release', () => { wakeLock = null; });
+    }
+  } catch (e) { wakeLock = null; }
+}
+document.addEventListener('visibilitychange', () => {
+  if (document.visibilityState === 'visible') {
+    requestWakeLock();
+    if (ctx && ctx.state !== 'running') setArmed(false);
+  } else if (ctx) {
+    stopAll(); if (S.phase === 'playing') S.phase = 'idle';
+  }
+});
+
+/* ---------------- gestures ---------------- */
+const stage = $('stage');
+const G = { pts: new Map(), t0: 0, consumed: false, timers: [] };
+function gClear() { G.timers.forEach(clearTimeout); G.timers = []; }
+stage.addEventListener('pointerdown', e => {
+  if (!setupEl.hidden) return;
+  e.preventDefault();
+  G.pts.set(e.pointerId, { x: e.clientX, y: e.clientY });
+  gClear();
+  if (G.pts.size === 1) {
+    G.t0 = performance.now(); G.consumed = false; G.x0 = e.clientX; G.y0 = e.clientY;
+    G.timers.push(setTimeout(() => { G.consumed = true; reset(); }, 1000));
+    G.timers.push(setTimeout(() => { G.consumed = true; openSetup(); }, 4000));
+  } else if (G.pts.size === 2) {
+    G.consumed = true;
+    G.timers.push(setTimeout(() => openSetup(), 1000));
+  } else { G.consumed = true; }
+});
+stage.addEventListener('pointermove', e => {
+  const p = G.pts.get(e.pointerId); if (!p) return;
+  if (Math.hypot(e.clientX - p.x, e.clientY - p.y) > 40) { G.consumed = true; gClear(); }
+});
+function pEnd(e) {
+  if (!G.pts.has(e.pointerId)) return;
+  G.pts.delete(e.pointerId);
+  if (G.pts.size > 0) { gClear(); return; }
+  gClear();
+  if (!G.consumed && performance.now() - G.t0 < 600) onTap(zoneAt(G.x0, G.y0));
+  G.consumed = true;
+}
+stage.addEventListener('pointerup', pEnd);
+stage.addEventListener('pointercancel', pEnd);
+document.addEventListener('gesturestart', e => e.preventDefault());
+document.addEventListener('contextmenu', e => e.preventDefault());
+function onTap(zone) {
+  if (!S.armed) { arm(); return; }
+  if (settings.mode === 'keys' && !settings.tapsWithKeys) return;
+  next('tap', zone);
+}
+
+/* ---------------- keys / page-turner ---------------- */
+let learning = null;
+function keyName(k) {
+  if (!k) return '';
+  const n = k.key === ' ' ? 'Space' : k.key;
+  return n || k.code || '?';
+}
+function keyMatch(k, e) { return !!k && ((k.code && e.code === k.code) || (k.key && e.key === k.key)); }
+function keyAction(e) {
+  if (keyMatch(settings.nextKey, e)) return 'next';
+  if (keyMatch(settings.backKey, e)) return 'back';
+  if (NEXT_KEYS.includes(e.key)) return 'next';
+  if (BACK_KEYS.includes(e.key)) return 'back';
+  return null;
+}
+window.addEventListener('keydown', e => {
+  if (['Shift', 'Control', 'Alt', 'Meta', 'CapsLock'].includes(e.key)) return;
+  if (!setupEl.hidden) {
+    $('lastKey').textContent = keyName({ key: e.key, code: e.code });
+    if (learning) {
+      e.preventDefault();
+      settings[learning] = { key: e.key, code: e.code };
+      learning = null; saveSettings(); refreshKeys();
+    }
+    return;
+  }
+  const a = keyAction(e); if (!a) return;
+  e.preventDefault();
+  if (e.repeat) return;
+  if (a === 'next') next('key'); else back();
+});
+
+/* ---------------- setup screen ---------------- */
+const setupEl = $('setup');
+let waveDrag = null;
+function fmtTime(t) {
+  const m = Math.floor(t / 60), s = t - m * 60;
+  return m + ':' + (s < 10 ? '0' : '') + s.toFixed(2);
+}
+function buildTracksUI() {
+  const box = $('tracks'); box.innerHTML = '';
+  IDS.forEach(id => {
+    const info = TRACK_INFO[id];
+    const el = document.createElement('div'); el.className = 'track'; el.id = 'tr-' + id;
+    el.innerHTML =
+      '<div class="head"><div style="min-width:0"><div class="name">' + info.name + '</div><div class="file" data-f></div></div>' +
+      '<div style="color:var(--muted);font-size:13px">' + info.role + '</div></div>' +
+      '<canvas class="wave" data-w></canvas>' +
+      '<div class="startline"><span style="color:var(--muted);margin-right:4px">Starts at</span>' +
+      '<button data-n="-1">−1</button><button data-n="-0.1">−0.1</button><span class="val" data-s></span>' +
+      '<button data-n="0.1">+0.1</button><button data-n="1">+1</button></div>' +
+      '<div class="ctrls"><button data-load>Load file</button><button data-prev>Preview</button>' +
+      (id === 'igyb' ? '<button data-prevfast>Preview fast</button>' : '') +
+      (id === 'rhap' ? '<button data-climax>Find the climax</button>' : '') +
+      '<span style="flex:1"></span><span style="color:var(--muted);font-size:13px">Volume</span>' +
+      '<input type="range" min="0" max="2" step="0.05" data-vol></div><div class="err" data-err hidden></div>';
+    box.appendChild(el);
+    const q = s => el.querySelector(s);
+    q('[data-load]').onclick = () => $('file-' + id).click();
+    q('[data-prev]').onclick = () => togglePreview(id, id === 'rhap' ? 'finale' : 'morning');
+    if (id === 'igyb') q('[data-prevfast]').onclick = () => togglePreview(id, 'fast');
+    if (id === 'rhap') q('[data-climax]').onclick = () => {
+      const r = T.rhap.rec; if (!r) return;
+      settings.tracks.rhap.start = findClimax(r.rms, settings.finaleLen); saveSettings(); refreshTrack(id);
+    };
+    el.querySelectorAll('[data-n]').forEach(b => b.onclick = () => nudge(id, parseFloat(b.dataset.n)));
+    const vol = q('[data-vol]'); vol.oninput = () => { settings.tracks[id].vol = parseFloat(vol.value); saveSettings(); };
+    const cv = q('[data-w]');
+    cv.addEventListener('pointerdown', e => { if (!T[id].rec) return; waveDrag = id; cv.setPointerCapture(e.pointerId); setFromWave(id, e); });
+    cv.addEventListener('pointermove', e => { if (waveDrag === id) setFromWave(id, e); });
+    cv.addEventListener('pointerup', () => { waveDrag = null; });
+    $('file-' + id).onchange = ev => { const f = ev.target.files[0]; ev.target.value = ''; if (f) loadFile(id, f); };
+  });
+}
+function setFromWave(id, e) {
+  const cv = $('tr-' + id).querySelector('[data-w]'), r = cv.getBoundingClientRect();
+  const dur = T[id].rec.duration;
+  const t = Math.max(0, Math.min(dur - 0.5, (e.clientX - r.left) / r.width * dur));
+  settings.tracks[id].start = Math.round(t * 20) / 20; saveSettings(); refreshTrack(id);
+}
+function nudge(id, d) {
+  if (!T[id].rec) return;
+  const dur = T[id].rec.duration;
+  settings.tracks[id].start = Math.round(Math.max(0, Math.min(dur - 0.5, settings.tracks[id].start + d)) * 100) / 100;
+  saveSettings(); refreshTrack(id);
+}
+function refreshTrack(id) {
+  const el = $('tr-' + id), rec = T[id].rec, q = s => el.querySelector(s);
+  q('[data-f]').textContent = rec ? rec.name + ' · ' + fmtTime(rec.duration) : 'No file loaded';
+  q('[data-s]').textContent = rec ? fmtTime(settings.tracks[id].start) : '—';
+  q('[data-vol]').value = settings.tracks[id].vol;
+  const pv = S.preview && S.preview.id === id ? S.preview.kind : null;
+  q('[data-prev]').textContent = pv && pv !== 'fast' ? 'Stop' : 'Preview';
+  if (id === 'igyb') { const pf = q('[data-prevfast]'); pf.textContent = pv === 'fast' ? 'Stop' : 'Preview fast'; pf.hidden = !settings.fastMorning; }
+  el.querySelectorAll('[data-n],[data-prev],[data-prevfast],[data-climax]').forEach(b => b.disabled = !rec);
+  drawWave(id);
+}
+function drawWave(id) {
+  const cv = $('tr-' + id).querySelector('[data-w]'), rec = T[id].rec;
+  const dpr = window.devicePixelRatio || 1, w = cv.clientWidth, h = cv.clientHeight;
+  if (!w) return;
+  cv.width = Math.round(w * dpr); cv.height = Math.round(h * dpr);
+  const g = cv.getContext('2d'); g.setTransform(dpr, 0, 0, dpr, 0, 0); g.clearRect(0, 0, w, h);
+  if (!rec) { g.fillStyle = '#6f6556'; g.font = '14px system-ui'; g.textAlign = 'center'; g.fillText('Load a file to see its waveform', w / 2, h / 2 + 5); return; }
+  const dur = rec.duration, st = settings.tracks[id].start;
+  const L = id === 'rhap' ? settings.finaleLen : settings.morningLen, F = id === 'rhap' ? settings.finaleFade : settings.morningFade;
+  const x0 = st / dur * w, x1 = Math.min(w, (st + L) / dur * w), x2 = Math.min(w, (st + L + F) / dur * w);
+  g.fillStyle = 'rgba(240,166,64,.20)'; g.fillRect(x0, 0, x1 - x0, h);
+  const gr = g.createLinearGradient(x1, 0, x2, 0); gr.addColorStop(0, 'rgba(240,166,64,.20)'); gr.addColorStop(1, 'rgba(240,166,64,0)');
+  g.fillStyle = gr; g.fillRect(x1, 0, Math.max(0, x2 - x1), h);
+  let fastEnd = 0;
+  if (id === 'igyb' && settings.fastMorning) {
+    fastEnd = st + (settings.fastLen + F) * settings.fastSpeed;
+    const x3 = Math.min(w, fastEnd / dur * w);
+    if (x3 > x2) { g.fillStyle = 'rgba(240,166,64,.07)'; g.fillRect(x2, 0, x3 - x2, h); }
+    g.fillStyle = 'rgba(240,166,64,.55)';
+    for (let yy = 0; yy < h; yy += 8) g.fillRect(x3 - 1, yy, 2, 4);
+  }
+  const pk = rec.peaks, n = pk.length; let mx = 0; for (const v of pk) mx = Math.max(mx, v);
+  const sc = mx > 0 ? (h / 2 - 4) / mx : 1;
+  for (let i = 0; i < n; i++) {
+    const x = i / n * w, t = i / n * dur, a = pk[i] * sc;
+    g.fillStyle = (t >= st && t <= st + L + F) ? '#f1e7cf' : (t >= st && t <= fastEnd) ? '#a8997f' : '#6f6556';
+    g.fillRect(x, h / 2 - a, Math.max(1, w / n), a * 2);
+  }
+  g.fillStyle = '#f0a640'; g.fillRect(x0 - 1, 0, 2, h);
+  if (S.preview && S.preview.id === id) {
+    const t = st + Math.max(0, ctx.currentTime - S.preview.tm) * (S.preview.kind === 'fast' ? settings.fastSpeed : 1);
+    g.fillStyle = '#fff'; g.fillRect(t / dur * w - 1, 0, 2, h);
+  }
+}
+function drawAllWaves() { IDS.forEach(refreshTrack); }
+async function togglePreview(id, kind) {
+  const wasMine = S.preview && S.preview.id === id && S.preview.kind === kind;
+  stopAll();
+  if (wasMine) { drawAllWaves(); return; }
+  if (ctx.state !== 'running') arm();
+  const el = $('tr-' + id), btn = el.querySelector(kind === 'fast' ? '[data-prevfast]' : '[data-prev]');
+  btn.textContent = 'Loading…';
+  try {
+    const full = await ensureFull(id);
+    S.preview = scheduleAudio(kind, full, settings.tracks[id].start);
+    S.preview.id = id;
+  } catch (e) { showErr(id, 'Could not play this file.'); }
+  drawAllWaves();
+  (function anim() { if (S.preview && S.preview.id === id && !setupEl.hidden) { drawWave(id); requestAnimationFrame(anim); } })();
+}
+function showErr(id, msg) { const e = $('tr-' + id).querySelector('[data-err]'); e.textContent = msg; e.hidden = !msg; }
+async function loadFile(id, file) {
+  showErr(id, '');
+  const btn = $('tr-' + id).querySelector('[data-load]'); btn.textContent = 'Loading…'; btn.disabled = true;
+  try {
+    const data = await file.arrayBuffer();
+    const buf = await decode(data);
+    const a = analyse(buf);
+    const rec = { id, name: file.name, data, duration: buf.duration, peaks: a.peaks, rms: a.rms, added: Date.now() };
+    try { await DB.put(rec); } catch (e) { showErr(id, 'Loaded, but this phone would not save it. It will need loading again next time.'); }
+    T[id].rec = rec; T[id].full = buf;
+    settings.tracks[id].start = id === 'rhap' ? findClimax(a.rms, settings.finaleLen) : 0;
+    saveSettings();
+  } catch (e) {
+    showErr(id, 'This file could not be read. Use an MP3, M4A or WAV file that is not copy-protected (Apple Music downloads are protected; iTunes Store purchases are not).');
+  }
+  btn.textContent = 'Load file'; btn.disabled = false;
+  refreshTrack(id);
+}
+
+function buildSteppers() {
+  document.querySelectorAll('.stepper').forEach(el => {
+    const k = el.dataset.key, step = +el.dataset.step, min = +el.dataset.min, max = +el.dataset.max;
+    const dec = +el.dataset.dec, unit = el.dataset.unit || '';
+    el.innerHTML = '<button aria-label="Less">−</button><span class="val"></span><button aria-label="More">+</button>';
+    const [minus, val, plus] = el.children;
+    const show = () => { val.textContent = (+settings[k]).toFixed(dec) + unit; };
+    const change = d => {
+      settings[k] = Math.round(Math.max(min, Math.min(max, settings[k] + d)) * 100) / 100;
+      saveSettings(); show(); drawAllWaves(); updateDots();
+    };
+    minus.onclick = () => change(-step); plus.onclick = () => change(step);
+    el._show = show;
+  });
+  document.querySelectorAll('#setup input[type=checkbox][data-key]').forEach(inp => {
+    inp.onchange = () => { settings[inp.dataset.key] = inp.checked; saveSettings(); drawAllWaves(); updateDots(); };
+  });
+  document.querySelectorAll('#setup input[type=range][data-key]').forEach(inp => {
+    inp.oninput = () => { settings[inp.dataset.key] = parseFloat(inp.value); saveSettings(); };
+  });
+  document.querySelectorAll('#modeSeg button').forEach(b => b.onclick = () => { settings.mode = b.dataset.mode; saveSettings(); refreshMode(); });
+  document.querySelectorAll('#rotSeg button').forEach(b => b.onclick = () => { settings.rotation = +b.dataset.rot; saveSettings(); refreshRot(); });
+  $('learnNext').onclick = () => { learning = 'nextKey'; $('nextKeyLbl').textContent = 'Press the button now…'; };
+  $('learnBack').onclick = () => { learning = 'backKey'; $('backKeyLbl').textContent = 'Press the button now…'; };
+  $('done').onclick = closeSetup;
+}
+const MODE_HELP = {
+  tap: 'Tap the time to start each morning; the fast morning comes last. Tap AM or the date for the finale.',
+  keys: 'Each press of the next button starts the next morning, then the finale. The back button undoes the last cue. Taps on the time and on AM or the date also work if screen taps are on.',
+  timed: 'Tap the time (or press next) once to start the first morning. The others, including the fast one, follow automatically after the silences below. The finale waits for a tap on AM or the date (or a press of next).'
+};
+function refreshMode() {
+  document.querySelectorAll('#modeSeg button').forEach(b => b.classList.toggle('on', b.dataset.mode === settings.mode));
+  $('modeHelp').textContent = MODE_HELP[settings.mode];
+  $('keysRows').hidden = settings.mode !== 'keys';
+  $('timedRows').hidden = settings.mode !== 'timed';
+}
+function refreshRot() { document.querySelectorAll('#rotSeg button').forEach(b => b.classList.toggle('on', +b.dataset.rot === settings.rotation)); }
+function refreshKeys() {
+  $('nextKeyLbl').textContent = settings.nextKey ? 'Learned: ' + keyName(settings.nextKey) + ' (arrow keys, Page Down, Space and Enter also work)' : 'Arrow right/down, Page Down, Space or Enter';
+  $('backKeyLbl').textContent = settings.backKey ? 'Learned: ' + keyName(settings.backKey) + ' (arrow left/up and Page Up also work)' : 'Arrow left/up or Page Up';
+}
+function refreshStatus() {
+  const bits = ['Version ' + VERSION];
+  bits.push(S.persisted === true ? 'Storage: kept permanently' : S.persisted === false ? 'Storage: the system may clear it if space runs low' : 'Storage: unknown');
+  bits.push('wakeLock' in navigator ? 'Screen stays awake: yes' : 'Screen stays awake: not supported, set Auto-Lock to Never');
+  bits.push(navigator.audioSession ? 'Plays with silent mode on: yes' : 'Plays with silent mode on: not guaranteed');
+  bits.push(navigator.standalone || matchMedia('(display-mode: standalone)').matches ? 'Running from the Home Screen' : 'Running in the browser');
+  $('status').innerHTML = bits.join('<br>');
+}
+function openSetup() {
+  if (!setupEl.hidden) return;
+  gClear(); G.pts.clear();
+  stopAll(); S.phase = 'idle';
+  setupEl.hidden = false;
+  document.querySelectorAll('.stepper').forEach(el => el._show());
+  document.querySelectorAll('#setup input[type=checkbox][data-key]').forEach(inp => inp.checked = !!settings[inp.dataset.key]);
+  document.querySelectorAll('#setup input[type=range][data-key]').forEach(inp => inp.value = settings[inp.dataset.key]);
+  refreshMode(); refreshRot(); refreshKeys(); refreshStatus();
+  $('lastKey').textContent = 'None yet';
+  requestAnimationFrame(drawAllWaves);
+  IDS.forEach(id => ensureFull(id).catch(() => {}));
+}
+async function closeSetup() {
+  learning = null;
+  stopAll();
+  $('done').textContent = 'Saving…';
+  for (const id of IDS) {
+    try { if (await ensureFull(id)) buildPerf(id); } catch (e) {}
+    T[id].full = null;
+  }
+  $('done').textContent = 'Done';
+  setupEl.hidden = true;
+  layout(); reset(); updateHint();
+  if (ctx.state === 'running') setArmed(true);
+}
+
+/* ---------------- boot ---------------- */
+async function boot() {
+  initAudio(); buildClock(); buildTracksUI(); buildSteppers(); layout();
+  setArmed(false);
+  addEventListener('resize', layout);
+  try { await renderSfx(); } catch (e) { console.warn('sfx', e); }
+  try {
+    await DB.open();
+    for (const id of IDS) {
+      try {
+        T[id].rec = await DB.get(id);
+        if (T[id].rec) { await ensureFull(id); buildPerf(id); T[id].full = null; }
+      } catch (e) { console.warn('track', id, e); }
+    }
+  } catch (e) { console.warn('db', e); }
+  updateHint(); updateDots();
+  try { if (navigator.storage && navigator.storage.persist) S.persisted = await navigator.storage.persist(); } catch (e) {}
+  if ('serviceWorker' in navigator) navigator.serviceWorker.register('sw.js').catch(() => {});
+  setInterval(tick, 40);
+  if (firstRun && !T.igyb.rec && !T.rhap.rec) openSetup();
+}
+window.zoneAt = zoneAt;
+window.__gd = { S, T, get settings() { return settings; }, C,
+  level() { const a = new Float32Array(meter.fftSize); meter.getFloatTimeDomainData(a); let s = 0; for (const v of a) s += v * v; return Math.sqrt(s / a.length); },
+  findClimax };
+boot();
+</script>
+</body>
+</html>
