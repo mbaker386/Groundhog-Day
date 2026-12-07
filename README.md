@@ -4,7 +4,7 @@ A flip-clock "clock radio" for the Groundhog Day card routine. The phone lies on
 
 - **Tap anywhere:** the cards flip to 6:00, the radio clicks on, and I Got You Babe plays for 11 seconds, then fades over a second. The clock goes dark and resets to 5:59. Three seconds later it happens again by itself, three mornings in all.
 - **Tap anywhere again:** the fourth morning, at 1.1× speed. This is the desperate phase.
-- **Tap again:** the finale. The clock flips silently to 6:00 and the Rachmaninoff plays (5 seconds, then a 2-second fade). A beat after it starts, the date turns over to FEB 3.
+- **Tap again:** the finale. The clock flips silently to 6:00 and the Rachmaninoff plays (5 seconds, then a 4-second fade). A beat after it starts, the date turns over to FEB 3.
 
 The app contains no music. Each performer loads their own copies of the two recordings, and the app stores them on the phone. That is why the repository can be shared freely.
 
@@ -33,7 +33,7 @@ Load the music from inside the **Home Screen app**, not from a Safari tab. iOS g
 These are the recordings the app is tuned for:
 
 - **I Got You Babe:** Sonny & Cher's original 1965 recording, the one in the film. It starts at **1:49.85**.
-- **Rhapsody on a Theme of Paganini:** the Royal Scottish National Orchestra version (John Debney) on the compilation *Great Movie Love Themes*, 3:09. It starts at **0:41.95**.
+- **Rhapsody on a Theme of Paganini:** the Royal Scottish National Orchestra version (John Debney) on the compilation *Great Movie Love Themes*, 3:09. It starts at **0:41.55**.
 
 When you load either file, the app sets these start points automatically, as long as the file is long enough. A different recording can be loaded too: in that case set the start by ear, or use **Find the climax** for the Rhapsody.
 
@@ -53,9 +53,9 @@ For each song:
 2. Tap the waveform near where you want playback to start. Then use −1 / −0.1 / +0.1 / +1 to get exactly to the right spot, for example "Then put your little hand in mine…".
 3. Tap **Preview** to hear exactly what the audience will hear: the clock sounds (if they're on), the clip and the fade. On I Got You Babe, **Preview fast** plays the desperate-phase version.
 
-With the recommended recordings, the start points are already set (1:49.85 and 0:41.95), so you can skip straight to Preview. **Find the climax** (Rhapsody only) jumps to where the loudest stretch of the recording swells in. That is usually the big orchestral statement of the theme. Treat it as a starting point and adjust by ear.
+With the recommended recordings, the start points are already set (1:49.85 and 0:41.55), so you can skip straight to Preview. **Find the climax** (Rhapsody only) jumps to where the loudest stretch of the recording swells in. That is usually the big orchestral statement of the theme. Treat it as a starting point and adjust by ear.
 
-Each song has its own **Volume** (− / + in steps of 5%, up to 200%). The Rhapsody starts at 125%, so it lands with a little more weight than the mornings. A built-in limiter stops loud settings from distorting, so past a certain point turning a song up makes it denser rather than much louder. If you need a bigger difference, turn the other song down instead.
+Each song has its own **Volume** (− / + in steps of 5%, up to 200%). The Rhapsody starts at 150%, so it lands with a little more weight than the mornings. A built-in limiter stops loud settings from distorting, so past a certain point turning a song up makes it denser rather than much louder. If you need a bigger difference, turn the other song down instead.
 
 The bright part of the waveform is what plays, and the fading tail shows the fade. On I Got You Babe, the faint extension up to the dashed line is the extra stretch the fast morning gets through.
 
@@ -82,6 +82,7 @@ Some ring-style "TikTok remotes" imitate screen taps instead of keys. Those work
 
 - Turn on Do Not Disturb, so no notification banner appears over the clock.
 - Turn the volume up. The silent switch doesn't matter, because the app plays through it.
+- **If the clock flips but no music plays,** hold one finger for a second to reset, then tap again. iOS sometimes leaves a Home Screen app's sound silent after the phone has been locked or another app has used the sound, while reporting that all is well. So the app starts its sound engine afresh on the first tap of every routine, and on the next tap after any such interruption. If it's still silent, swipe the app away in the app switcher and reopen it.
 - **To hide the status bar:** iOS shows the status bar (with the real time) in portrait. For a clean clock, turn off Rotation Lock, hold the phone in landscape while the app opens, and then lay it flat. iOS hides the status bar in landscape. If you keep Rotation Lock on, use Rotate 90° or 270° in setup instead, but the status bar will stay visible along one edge.
 - Run a quick test morning before the audience arrives, then hold one finger for a second to reset.
 - The screen stays awake while the app is open. If it ever dims, set Settings → Display & Brightness → Auto-Lock to Never.
@@ -93,12 +94,12 @@ Some ring-style "TikTok remotes" imitate screen taps instead of keys. Those work
 | Normal mornings | 3 |
 | Morning play time / fade | 11 s / 1.0 s |
 | Fast morning | on, 11 s at 1.1× (pitch rises with speed), started by a tap |
-| Finale play time / fade | 5 s / 2 s |
+| Finale play time / fade | 5 s / 4 s |
 | Clock sounds: flip clatter and radio click (mornings, finale) | on, off |
 | Show the date | on |
 | Trigger mode | Automatic |
 | Silence between mornings (Automatic) | 3 s |
-| Volume: I Got You Babe / Rhapsody | 100% / 125% |
+| Volume: I Got You Babe / Rhapsody | 100% / 150% |
 | Rotation | 90° |
 | Cue dots | off |
 

@@ -229,7 +229,7 @@ input[type=range]{width:150px;accent-color:var(--amber)}
 
 <script>
 'use strict';
-const VERSION = '1.7.0';
+const VERSION = '1.9.0';
 const W = 1000, H = 620;
 const IDS = ['igyb', 'rhap'];
 const TRACK_INFO = {
@@ -237,19 +237,19 @@ const TRACK_INFO = {
   rhap: { name: 'Rhapsody on a Theme of Paganini', role: 'Finale' }
 };
 const DEFAULTS = {
-  v: 5, mode: 'timed', tapsWithKeys: true, gap: 3,
+  v: 6, mode: 'timed', tapsWithKeys: true, gap: 3,
   mornings: 3, morningLen: 11, morningFade: 1, morningClick: true,
   fastMorning: true, fastLen: 11, fastSpeed: 1.1,
-  finaleLen: 5, finaleFade: 2, finaleClick: false, showDate: true,
+  finaleLen: 5, finaleFade: 4, finaleClick: false, showDate: true,
   rotation: 90, showDots: false, clickVol: 0.8,
   nextKey: null, backKey: null,
-  tracks: { igyb: { start: 0, vol: 1 }, rhap: { start: 0, vol: 1.25 } }
+  tracks: { igyb: { start: 0, vol: 1 }, rhap: { start: 0, vol: 1.5 } }
 };
 // Start points for the recommended recordings: the iTunes Store purchases of
 // Sonny & Cher's "I Got You Babe" (1:49.85)
 // and the Royal Scottish National Orchestra "Rhapsody on a Theme of Paganini"
-// from Great Movie Love Themes (0:41.95). Used whenever a loaded file is long enough.
-const RECOMMENDED_START = { igyb: 109.85, rhap: 41.95 };
+// from Great Movie Love Themes (0:41.55). Used whenever a loaded file is long enough.
+const RECOMMENDED_START = { igyb: 109.85, rhap: 41.55 };
 const NEXT_KEYS = ['ArrowRight', 'ArrowDown', 'PageDown', ' ', 'Spacebar', 'Enter'];
 const BACK_KEYS = ['ArrowLeft', 'ArrowUp', 'PageUp'];
 
@@ -262,7 +262,7 @@ function loadSettings() {
   if (!raw) { firstRun = true; return s; }
   try {
     const saved = JSON.parse(raw);
-    if (saved && saved.v >= 3 && saved.v <= 5) {
+    if (saved && saved.v >= 3 && saved.v <= 6) {
       Object.assign(s, saved);
       if (saved.v === 3) {   // 1.6 shortened the finale; move phones still on the old default
         if (saved.finaleLen === 14 && saved.finaleFade === 3) { s.finaleLen = 5; s.finaleFade = 2; }
@@ -271,7 +271,13 @@ function loadSettings() {
         const r = saved.tracks && saved.tracks.rhap;
         if (r && r.vol === 1) r.vol = 1.25;
       }
-      if (saved.v < 5) { s.v = 5; migrated = true; }
+      if (saved.v < 6) {     // 1.8: finale 150%, from 0:41.55, 4 s fade (only where still on the old defaults)
+        const r = saved.tracks && saved.tracks.rhap;
+        if (r && r.vol === 1.25) r.vol = 1.5;
+        if (r && r.start === 41.95) r.start = 41.55;
+        if (s.finaleFade === 2) s.finaleFade = 4;
+        s.v = 6; migrated = true;
+      }
     }
     else if (saved && (saved.v === 1 || saved.v === 2)) {
       // The trigger scheme changed in 1.4, so older saved settings give way to the new
@@ -333,8 +339,31 @@ function initAudio() {
   master = ctx.createGain();
   meter = ctx.createAnalyser(); meter.fftSize = 1024;
   master.connect(comp); comp.connect(ctx.destination); comp.connect(meter);
-  ctx.onstatechange = () => { S.armed = ctx.state === 'running'; };
+  const mine = ctx;
+  mine.onstatechange = () => {
+    if (mine !== ctx) return;                      // an old, replaced engine
+    S.armed = mine.state === 'running';
+    if (mine.state === 'running') S.engineRan = true;
+    else if (S.engineRan && mine.state !== 'closed') S.freshAudio = true;   // iOS interrupted or suspended it
+  };
 }
+
+// iOS can leave a Home Screen app's audio silent after the app has been in the
+// background, or after another app has used the sound, while still reporting that
+// it is running (WebKit bugs 291892, 283419). A brand-new audio engine, created
+// inside a tap, is the reliable cure. So the app builds a fresh one on the first
+// tap of every routine, and on the next tap after any background or interruption.
+function freshEngine() {
+  const old = ctx;
+  S.timeouts.forEach(clearTimeout); S.timeouts = [];
+  S.autoAt = null; S.cur = null; S.preview = null;
+  if (S.phase === 'playing') S.phase = 'idle';
+  lampOff(0.1);
+  initAudio();
+  S.freshAudio = false; S.engineRan = false; S.engines = (S.engines || 0) + 1;
+  try { const c = old && old.close(); if (c && c.catch) c.catch(() => {}); } catch (e) {}
+}
+function atStart() { return S.index === 0 && !S.finaleDone && S.history.length === 0; }
 
 function noiseBuffer(oc, seconds) {
   const b = oc.createBuffer(1, Math.ceil(seconds * oc.sampleRate), oc.sampleRate);
@@ -622,6 +651,13 @@ function fire(kind) {
 function next(source) {
   // iOS only lets audio start from a tap, so the first tap unlocks it and then cues straight away.
   if (S.resuming) return;
+  if (source === 'auto') {
+    // An automatic morning can't repair the sound (that needs a tap), so after an
+    // interruption it waits for the performer's next tap instead of playing silently.
+    if (S.freshAudio || ctx.state !== 'running') return;
+  } else if (S.phase !== 'playing' && (S.freshAudio || atStart())) {
+    freshEngine();
+  }
   if (ctx.state !== 'running') {
     S.resuming = true;
     arm().then(() => { S.resuming = false; cue(source); });
@@ -745,8 +781,11 @@ document.addEventListener('visibilitychange', () => {
     requestWakeLock();
   } else if (ctx) {
     stopAll(); if (S.phase === 'playing') S.phase = 'idle';
+    S.freshAudio = true;      // rebuild the sound on the next tap
   }
 });
+addEventListener('pagehide', () => { S.freshAudio = true; });
+addEventListener('pageshow', e => { if (e.persisted) S.freshAudio = true; });
 
 /* ---------------- gestures ---------------- */
 const stage = $('stage');
@@ -929,6 +968,7 @@ async function togglePreview(id, kind) {
   const wasMine = S.preview && S.preview.id === id && S.preview.kind === kind;
   stopAll();
   if (wasMine) { drawAllWaves(); return; }
+  if (S.freshAudio) freshEngine();
   if (ctx.state !== 'running') arm();
   const el = $('tr-' + id), btn = el.querySelector(kind === 'fast' ? '[data-prevfast]' : '[data-prev]');
   btn.textContent = 'Loading…';
@@ -1010,6 +1050,7 @@ function refreshStatus() {
   bits.push(S.persisted === true ? 'Storage: kept permanently' : S.persisted === false ? 'Storage: the system may clear it if space runs low' : 'Storage: unknown');
   bits.push('wakeLock' in navigator ? 'Screen stays awake: yes' : 'Screen stays awake: not supported, set Auto-Lock to Never');
   bits.push(navigator.audioSession ? 'Plays with silent mode on: yes' : 'Plays with silent mode on: not guaranteed');
+  bits.push('Sound engine: ' + (ctx ? ctx.state : 'not started') + (S.freshAudio ? ' (will restart on the next tap)' : ''));
   bits.push(navigator.standalone || matchMedia('(display-mode: standalone)').matches ? 'Running from the Home Screen' : 'Running in the browser');
   $('status').innerHTML = bits.join('<br>');
 }
@@ -1064,7 +1105,7 @@ async function boot() {
   setInterval(tick, 40);
   if (firstRun && !T.igyb.rec && !T.rhap.rec) openSetup();
 }
-window.__gd = { S, T, get settings() { return settings; }, C,
+window.__gd = { S, T, get settings() { return settings; }, get ctx() { return ctx; }, C,
   level() { const a = new Float32Array(meter.fftSize); meter.getFloatTimeDomainData(a); let s = 0; for (const v of a) s += v * v; return Math.sqrt(s / a.length); },
   findClimax };
 boot();
