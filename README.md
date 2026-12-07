@@ -2,7 +2,7 @@
 
 A flip-clock "clock radio" for the Groundhog Day card routine. The phone lies on the table showing 5:59 AM, FEB 2.
 
-- **Tap anywhere:** the cards flip to 6:00, the radio clicks on, and I Got You Babe plays for 11 seconds, then fades over a second. The clock goes dark and resets to 5:59. Three seconds later it happens again by itself, three mornings in all.
+- **Tap anywhere:** the cards flip to 6:00, the radio clicks on, and I Got You Babe plays for 13 seconds, then fades over a second. The clock goes dark and resets to 5:59. Three seconds later it happens again by itself, three mornings in all.
 - **Tap anywhere again:** the fourth morning, at 1.1× speed. This is the desperate phase.
 - **Tap again:** the finale. The clock flips silently to 6:00 and the Rachmaninoff plays (5 seconds, then a 4-second fade). A beat after it starts, the date turns over to FEB 3.
 
@@ -92,7 +92,7 @@ Some ring-style "TikTok remotes" imitate screen taps instead of keys. Those work
 | Setting | Default |
 |---|---|
 | Normal mornings | 3 |
-| Morning play time / fade | 11 s / 1.0 s |
+| Morning play time / fade | 13 s / 1.0 s |
 | Fast morning | on, 11 s at 1.1× (pitch rises with speed), started by a tap |
 | Finale play time / fade | 5 s / 4 s |
 | Clock sounds: flip clatter and radio click (mornings, finale) | on, off |

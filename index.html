@@ -229,7 +229,7 @@ input[type=range]{width:150px;accent-color:var(--amber)}
 
 <script>
 'use strict';
-const VERSION = '1.9.0';
+const VERSION = '1.10.0';
 const W = 1000, H = 620;
 const IDS = ['igyb', 'rhap'];
 const TRACK_INFO = {
@@ -237,8 +237,8 @@ const TRACK_INFO = {
   rhap: { name: 'Rhapsody on a Theme of Paganini', role: 'Finale' }
 };
 const DEFAULTS = {
-  v: 6, mode: 'timed', tapsWithKeys: true, gap: 3,
-  mornings: 3, morningLen: 11, morningFade: 1, morningClick: true,
+  v: 7, mode: 'timed', tapsWithKeys: true, gap: 3,
+  mornings: 3, morningLen: 13, morningFade: 1, morningClick: true,
   fastMorning: true, fastLen: 11, fastSpeed: 1.1,
   finaleLen: 5, finaleFade: 4, finaleClick: false, showDate: true,
   rotation: 90, showDots: false, clickVol: 0.8,
@@ -262,7 +262,7 @@ function loadSettings() {
   if (!raw) { firstRun = true; return s; }
   try {
     const saved = JSON.parse(raw);
-    if (saved && saved.v >= 3 && saved.v <= 6) {
+    if (saved && saved.v >= 3 && saved.v <= 7) {
       Object.assign(s, saved);
       if (saved.v === 3) {   // 1.6 shortened the finale; move phones still on the old default
         if (saved.finaleLen === 14 && saved.finaleFade === 3) { s.finaleLen = 5; s.finaleFade = 2; }
@@ -277,6 +277,10 @@ function loadSettings() {
         if (r && r.start === 41.95) r.start = 41.55;
         if (s.finaleFade === 2) s.finaleFade = 4;
         s.v = 6; migrated = true;
+      }
+      if (saved.v < 7) {     // 1.10: normal mornings 13 s (only where still on the old 11 s default)
+        if (s.morningLen === 11) s.morningLen = 13;
+        s.v = 7; migrated = true;
       }
     }
     else if (saved && (saved.v === 1 || saved.v === 2)) {
